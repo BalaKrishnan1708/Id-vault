@@ -1,0 +1,99 @@
+Here’s a focused **prompt text** to assign the most essential features of your **IDVault** platform to an AI agent or team member (e.g., GitHub Copilot, ChatGPT in Replit, or any AI assistant you're using for development):
+
+---
+
+### ✅ **AI DEVELOPMENT PROMPT — IDVault Core Features**
+
+> **Prompt Title:**
+> "Develop the core features for a secure blockchain-based certificate and identity verification platform called **IDVault** for hackathon deployment."
+
+---
+
+### 🧠 **Prompt Instructions for AI:**
+
+You are building a **decentralized certificate verification system** with the following **essential modules**. Focus on backend logic and REST APIs, with minimal frontend stubs for testing.
+
+---
+
+#### 🔐 1. **Certificate Code Verification API**
+
+* Accept a 16-character alphanumeric code (`XXXX-XXXX-XXXX-XXXX`)
+* Lookup database for:
+
+  * Full Name
+  * Certificate Title
+  * Issuing Organization
+  * Date of Issue
+  * Status: Valid / Revoked / Expired
+* Return details in JSON
+* Validate code length & pattern
+
+---
+
+#### 🧾 2. **Certificate Issuance API**
+
+* Input:
+
+  * Full Name
+  * Certificate Title
+  * Email (optional)
+  * Date of Issue
+* Auto-generate a **unique 16-character code**
+* Save details to `certificates` table
+* Hash the data and write hash to blockchain smart contract (simulate via local file or testnet)
+* Return code and QR data as response
+
+---
+
+#### 🆔 3. **User Registration System**
+
+* Register with email + device ID (UUID or MAC)
+* Save in `users` table
+* Include secure login endpoint (email + OTP or password)
+* Bind certificates to registered user
+
+---
+
+#### 📦 4. **Admin Dashboard API (Backend only)**
+
+* Admin login (hardcoded or with token)
+* API to:
+
+  * View all certificates
+  * Revoke certificate (change status)
+  * Search by name or code
+* Log all revocation actions
+
+---
+
+#### 🔗 5. **Smart Contract Simulator**
+
+* (Optional): Write certificate data hash and code to a mock blockchain (local file or use Polygon testnet)
+* Smart contract functions:
+
+  * `storeCertificateHash(code, hash)`
+  * `verifyCertificateHash(code, hash)`
+
+---
+
+### 🛠 Tech Stack to Use
+
+* **Backend:** Python (Flask or FastAPI)
+* **Database:** SQLite / MySQL
+* **Blockchain (optional):** Polygon Testnet or simulate with local ledger
+* **Security:** UUID, AES, hashlib (SHA-256)
+
+---
+
+### 🔚 Output:
+
+A minimal, modular backend system for IDVault with clear, testable endpoints:
+
+* `/api/verify-code`
+* `/api/issue-certificate`
+* `/api/register-user`
+* `/api/admin/revoke`
+
+---
+
+Would you like this formatted into a README.md or Replit-ready setup file?

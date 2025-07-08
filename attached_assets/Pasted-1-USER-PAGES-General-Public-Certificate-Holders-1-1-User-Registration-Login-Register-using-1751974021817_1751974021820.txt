@@ -1,0 +1,186 @@
+1. USER PAGES (General Public / Certificate Holders)
+1.1. User Registration / Login
+Register using:
+
+
+Email / Phone
+
+
+Biometric or Device ID (if enabled)
+
+
+Login with OTP or password
+
+
+Optional: Hardware ID binding
+
+
+1.2. My Dashboard
+View verified documents
+
+
+See certificate status (Valid / Expired / Revoked)
+
+
+QR scanner to quickly verify others' certificates
+
+
+Download backup of ID & certs
+
+
+1.3. Identity Wallet
+View digital identity info (name, DOB, device ID)
+
+
+Link national ID (optional)
+
+
+ 1.4. Certificate Code Verifier
+Enter 16-character code to verify any certificate
+
+
+Show cert details: Name, Issuer, Date, Validity, etc.
+
+
+Option to upload scanned cert or scan QR for auto-fetch
+
+
+
+2. INSTITUTIONAL PAGES (Certificate Issuers: Colleges, Employers, Govt)
+2.1. Institutional Login / Registration
+Organization verification process (KYC + email domain check)
+
+
+Secure login with 2FA
+
+
+ 2.2. Issue Certificate Page
+Form to enter:
+
+
+Name, DOB, Cert Type, Date of Issue, etc.
+
+
+System generates:
+
+
+Unique 16-character code
+
+
+QR code embedded in PDF
+
+
+Upload actual PDF (optional)
+
+
+Blockchain hash stored
+
+
+2.3. Certificate Dashboard
+View list of issued certificates
+
+
+Status (Valid / Revoked)
+
+
+Action buttons: View, Edit, Revoke
+
+
+ 2.4. User Management
+Search users by email/code
+
+
+View associated certificates
+
+
+Suspend or block user in case of fraud
+
+
+
+ 3. ADMIN PAGES (Super Admins / Platform Operators)
+3.1. Admin Login
+Secure login for platform admins
+
+
+Only internal access
+
+
+ 3.2. Dashboard Overview
+Analytics:
+
+
+Total users, certs issued, verifications
+
+
+Fake/Revoked certs flagged
+
+
+ 3.3. Manage Institutions
+Approve / Reject institution applications
+
+
+View verification docs
+
+
+Set issuing limits
+
+
+ 3.4. Manage Users
+View flagged or suspicious users
+
+
+Reset or suspend accounts
+
+
+ 3.5. Blockchain Audit Logs
+View transactions on smart contract
+
+
+Certificate hash timeline
+
+
+Download full audit trail
+
+
+
+ 4. COMMON / PUBLIC PAGES
+ 4.1. Home Page
+Hero section: What is IDVault?
+
+
+Features & benefits
+
+
+Call to action for:
+
+
+Users to verify certs
+
+
+Institutions to register
+
+
+4.2. Certificate Verification (Public Access)
+Field to enter 16-char code or scan QR
+
+
+Output:
+
+
+Name, Cert Title, Issuer, Status, Date, Blockchain status
+
+
+ 4.3. Contact / Help / FAQ
+Contact support
+
+
+Common questions:
+
+
+How to verify a certificate?
+
+
+What if I lose my code?
+
+
+Can I trust this platform?
