@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Certificate Recipients - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('institution.dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Recipients</li>
+                </ol>
+            </nav>
+            <h2><i class="fas fa-users me-2"></i>Certificate Recipients</h2>
+            <p class="text-muted">Users who have received certificates from your institution</p>
+        </div>
+    </div>
+    
+    <!-- Users List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recipients</h5>
+                </div>
+                <div class="card-body">
+                    {% if users %}
+                        <div class="row g-4">
+                            {% for user in users %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                                 style="width: 50px; height: 50px;">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="card-title mb-0">{{ user.full_name }}</h6>
+                                                <small class="text-muted">{{ user.email }}</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <small class="text-muted">Account Status</small>
+                                                {% if user.is_suspended %}
+                                                    <span class="badge bg-danger">Suspended</span>
+                                                {% elif user.is_verified %}
+                                                    <span class="badge bg-success">Verified</span>
+                                                {% else %}
+                                                    <span class="badge bg-warning">Unverified</span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <small class="text-muted">Certificates</small>
+                                                <span class="badge bg-primary">{{ user.certificates|length }}</span>
+                                            </div>
+                                            
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">Member Since</small>
+                                                <small>{{ user.created_at.strftime('%b %Y') }}</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- User's Certificates from this Institution -->
+                                        <div class="mb-3">
+                                            <h6 class="small text-muted mb-2">Certificates from {{ current_user.name }}:</h6>
+                                            {% for certificate in user.certificates %}
+                                                {% if certificate.issuer_id == current_user.id %}
+                                                <div class="bg-light rounded p-2 mb-2">
+                                                    <div class="d-flex justify-content-between align-items-start">
+                                                        <div>
+                                                            <div class="small fw-bold">{{ certificate.certificate_title }}</div>
+                                                            <div class="small text-muted">{{ certificate.date_of_issue.strftime('%b %d, %Y') }}</div>
+                                                        </div>
+                                                        <span class="badge bg-{{ 'success' if certificate.get_status() == 'Valid' else 'warning' if certificate.get_status() == 'Expired' else 'danger' }}">
+                                                            {{ certificate.get_status() }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-outline-primary btn-sm" 
+                                                    onclick="viewUserDetails('{{ user.id }}', '{{ user.full_name }}')">
+                                                <i class="fas fa-eye me-1"></i>View Details
+                                            </button>
+                                            <button class="btn btn-outline-secondary btn-sm" 
+                                                    onclick="contactUser('{{ user.email }}', '{{ user.full_name }}')">
+                                                <i class="fas fa-envelope me-1"></i>Contact
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-users text-muted mb-3" style="font-size: 4rem;"></i>
+                            <h5 class="text-muted">No recipients yet</h5>
+                            <p class="text-muted">Users will appear here when you issue certificates to registered email addresses.</p>
+                            <a href="{{ url_for('institution.issue') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Issue Certificate
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Details Modal -->
+<div class="modal fade" id="userDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">User Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="userDetailsContent">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="issueCertificateToUser()">
+                    <i class="fas fa-plus me-1"></i>Issue Certificate
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact User Modal -->
+<div class="modal fade" id="contactModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Contact User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">To:</label>
+                        <input type="email" class="form-control" id="contactEmail" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Subject:</label>
+                        <input type="text" class="form-control" id="contactSubject" 
+                               value="Regarding your certificate from {{ current_user.name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message:</label>
+                        <textarea class="form-control" rows="5" id="contactMessage" 
+                                  placeholder="Enter your message..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="sendEmail()">
+                        <i class="fas fa-paper-plane me-1"></i>Send Email
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let currentUserId = null;
+
+function viewUserDetails(userId, userName) {
+    currentUserId = userId;
+    
+    // In a real implementation, this would fetch user details via AJAX
+    const userDetailsContent = document.getElementById('userDetailsContent');
+    userDetailsContent.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading user details...</p>
+        </div>
+    `;
+    
+    new bootstrap.Modal(document.getElementById('userDetailsModal')).show();
+    
+    // Simulate loading user details
+    setTimeout(() => {
+        userDetailsContent.innerHTML = `
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 80px; height: 80px;">
+                        <i class="fas fa-user" style="font-size: 2rem;"></i>
+                    </div>
+                    <h5>${userName}</h5>
+                    <span class="badge bg-success">Verified User</span>
+                </div>
+                <div class="col-md-8">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="30%">Full Name:</th>
+                            <td>${userName}</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>user@example.com</td>
+                        </tr>
+                        <tr>
+                            <th>Phone:</th>
+                            <td>+1 (555) 123-4567</td>
+                        </tr>
+                        <tr>
+                            <th>Member Since:</th>
+                            <td>January 2024</td>
+                        </tr>
+                        <tr>
+                            <th>Total Certificates:</th>
+                            <td>3 certificates</td>
+                        </tr>
+                        <tr>
+                            <th>Account Status:</th>
+                            <td><span class="badge bg-success">Active & Verified</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <h6>Certificates from {{ current_user.name }}:</h6>
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <div class="card card-sm">
+                        <div class="card-body p-2">
+                            <h6 class="card-title small mb-1">Bachelor of Science</h6>
+                            <p class="card-text small text-muted mb-1">Computer Science</p>
+                            <span class="badge bg-success">Valid</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }, 1500);
+}
+
+function contactUser(email, name) {
+    document.getElementById('contactEmail').value = email;
+    document.querySelector('#contactModal .modal-title').textContent = `Contact ${name}`;
+    new bootstrap.Modal(document.getElementById('contactModal')).show();
+}
+
+function issueCertificateToUser() {
+    if (currentUserId) {
+        // Redirect to issue form with pre-filled user information
+        const userEmail = document.getElementById('userDetailsContent').querySelector('td:nth-child(2)').textContent;
+        window.location.href = `{{ url_for('institution.issue') }}?email=${encodeURIComponent(userEmail)}`;
+    }
+}
+
+function sendEmail() {
+    const email = document.getElementById('contactEmail').value;
+    const subject = document.getElementById('contactSubject').value;
+    const message = document.getElementById('contactMessage').value;
+    
+    if (!message.trim()) {
+        alert('Please enter a message.');
+        return;
+    }
+    
+    // Use mailto link to open email client
+    const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    window.location.href = mailtoLink;
+    
+    // Close modal
+    bootstrap.Modal.getInstance(document.getElementById('contactModal')).hide();
+    
+    // Show success message
+    showToast('Email client opened successfully!', 'success');
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `toast show position-fixed top-0 end-0 m-3 text-bg-${type}`;
+    toast.innerHTML = `
+        <div class="toast-body">
+            ${message}
+        </div>
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h2>
+            <p class="text-muted">Welcome back, {{ current_user.full_name }}!</p>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-certificate text-primary mb-2" style="font-size: 2rem;"></i>
+                    <h4 class="mb-0">{{ stats.total }}</h4>
+                    <small class="text-muted">Total Certificates</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle text-success mb-2" style="font-size: 2rem;"></i>
+                    <h4 class="mb-0">{{ stats.valid }}</h4>
+                    <small class="text-muted">Valid</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock text-warning mb-2" style="font-size: 2rem;"></i>
+                    <h4 class="mb-0">{{ stats.expired }}</h4>
+                    <small class="text-muted">Expired</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-times-circle text-danger mb-2" style="font-size: 2rem;"></i>
+                    <h4 class="mb-0">{{ stats.revoked }}</h4>
+                    <small class="text-muted">Revoked</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <a href="{{ url_for('user.scanner') }}" class="btn btn-primary w-100">
+                                <i class="fas fa-qrcode me-2"></i>Scan QR Code
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{{ url_for('public.verify') }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-search me-2"></i>Verify Certificate
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{{ url_for('user.wallet') }}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-wallet me-2"></i>Identity Wallet
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Certificates List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>My Certificates</h5>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm" onclick="exportCertificates()">
+                            <i class="fas fa-download me-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if certificates %}
+                        <div class="row g-3">
+                            {% for certificate in certificates %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card certificate-card h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="card-title mb-0">{{ certificate.certificate_title }}</h6>
+                                            <span class="badge 
+                                                {% if certificate.get_status() == 'Valid' %}bg-success
+                                                {% elif certificate.get_status() == 'Expired' %}bg-warning
+                                                {% else %}bg-danger{% endif %}">
+                                                {{ certificate.get_status() }}
+                                            </span>
+                                        </div>
+                                        
+                                        <p class="card-text small">
+                                            <strong>Type:</strong> {{ certificate.certificate_type }}<br>
+                                            <strong>Issuer:</strong> {{ certificate.issuer.name }}<br>
+                                            <strong>Issued:</strong> {{ certificate.date_of_issue.strftime('%b %d, %Y') }}
+                                        </p>
+                                        
+                                        <div class="mt-auto">
+                                            <code class="small">{{ certificate.code }}</code>
+                                            <div class="btn-group btn-group-sm w-100 mt-2" role="group">
+                                                <a href="{{ url_for('user.view_certificate', cert_id=certificate.id) }}" 
+                                                   class="btn btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <button class="btn btn-outline-secondary" 
+                                                        onclick="copyCode('{{ certificate.code }}')">
+                                                    <i class="fas fa-copy"></i>
+                                                </button>
+                                                <a href="{{ url_for('public.verify', code=certificate.code) }}" 
+                                                   class="btn btn-outline-info">
+                                                    <i class="fas fa-search"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-certificate text-muted mb-3" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted">No certificates found</h5>
+                            <p class="text-muted">Your certificates will appear here when institutions issue them to your email address.</p>
+                            <a href="{{ url_for('public.verify') }}" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Verify a Certificate
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function copyCode(code) {
+    navigator.clipboard.writeText(code).then(function() {
+        // Show success notification
+        const toast = document.createElement('div');
+        toast.className = 'toast show position-fixed top-0 end-0 m-3';
+        toast.innerHTML = `
+            <div class="toast-body">
+                <i class="fas fa-check text-success me-2"></i>
+                Certificate code copied to clipboard!
+            </div>
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }).catch(function() {
+        alert('Failed to copy code. Please copy manually: ' + code);
+    });
+}
+
+function exportCertificates() {
+    // Create CSV data
+    const certificates = {{ certificates | tojson }};
+    let csv = 'Code,Title,Type,Issuer,Issue Date,Status\n';
+    
+    certificates.forEach(cert => {
+        csv += `"${cert.code}","${cert.certificate_title}","${cert.certificate_type}","${cert.issuer.name}","${cert.date_of_issue}","${cert.status}"\n`;
+    });
+    
+    // Download CSV
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'my_certificates.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+// Auto-refresh every 5 minutes to check for new certificates
+setInterval(() => {
+    if (document.visibilityState === 'visible') {
+        location.reload();
+    }
+}, 300000);
+</script>
+{% endblock %}

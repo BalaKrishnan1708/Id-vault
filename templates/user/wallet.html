@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Identity Wallet - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-wallet me-2"></i>Identity Wallet</h2>
+            <p class="text-muted">Manage your digital identity and personal information</p>
+        </div>
+    </div>
+    
+    <!-- Identity Card -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-id-card me-2"></i>Digital Identity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <div class="bg-light rounded p-3 mb-3">
+                                <i class="fas fa-user" style="font-size: 4rem; color: #6c757d;"></i>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-camera me-1"></i>Upload Photo
+                            </button>
+                        </div>
+                        <div class="col-md-9">
+                            <form method="POST" action="{{ url_for('user.profile') }}">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Full Name</label>
+                                        <input type="text" class="form-control" name="full_name" 
+                                               value="{{ user.full_name }}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" 
+                                               value="{{ user.email }}" readonly>
+                                        <div class="form-text">Contact admin to change email</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-control" name="phone" 
+                                               value="{{ user.phone or '' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Date of Birth</label>
+                                        <input type="date" class="form-control" name="date_of_birth" 
+                                               value="{{ user.date_of_birth.isoformat() if user.date_of_birth else '' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">National ID</label>
+                                        <input type="text" class="form-control" name="national_id" 
+                                               value="{{ user.national_id or '' }}" 
+                                               placeholder="Optional">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Device ID</label>
+                                        <input type="text" class="form-control" 
+                                               value="{{ user.device_id }}" readonly>
+                                        <div class="form-text">Unique device identifier</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>Update Profile
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Account Status -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Account Status</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Email Verified</span>
+                        {% if user.is_verified %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check me-1"></i>Verified
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-clock me-1"></i>Pending
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Account Status</span>
+                        {% if user.is_suspended %}
+                            <span class="badge bg-danger">
+                                <i class="fas fa-ban me-1"></i>Suspended
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check me-1"></i>Active
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Device Binding</span>
+                        <span class="badge bg-info">
+                            <i class="fas fa-mobile-alt me-1"></i>Enabled
+                        </span>
+                    </div>
+                    
+                    <div class="text-muted small">
+                        <strong>Member since:</strong><br>
+                        {{ user.created_at.strftime('%B %d, %Y') }}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Options -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-lock me-2"></i>Security</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-key me-1"></i>Change Password
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-mobile-alt me-1"></i>Update Device ID
+                        </button>
+                        <button class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-download me-1"></i>Download Backup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Linked Certificates -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-link me-2"></i>Linked Certificates</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        Certificates automatically linked to your account when issued to your email address.
+                    </p>
+                    
+                    {% if user.certificates %}
+                        <div class="row g-3">
+                            {% for certificate in user.certificates %}
+                            <div class="col-md-6">
+                                <div class="card border-start border-primary border-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="card-title">{{ certificate.certificate_title }}</h6>
+                                                <p class="card-text small text-muted mb-1">
+                                                    {{ certificate.issuer.name }}
+                                                </p>
+                                                <p class="card-text small">
+                                                    <strong>Code:</strong> <code>{{ certificate.code }}</code>
+                                                </p>
+                                            </div>
+                                            <span class="badge 
+                                                {% if certificate.get_status() == 'Valid' %}bg-success
+                                                {% elif certificate.get_status() == 'Expired' %}bg-warning
+                                                {% else %}bg-danger{% endif %}">
+                                                {{ certificate.get_status() }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-certificate text-muted mb-3" style="font-size: 2rem;"></i>
+                            <p class="text-muted">No certificates linked to your account yet.</p>
+                            <p class="small text-muted">
+                                Certificates will automatically appear here when institutions issue them to your email address.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" class="form-control" minlength="6" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Change password button
+    document.querySelector('button:contains("Change Password")').addEventListener('click', function() {
+        new bootstrap.Modal(document.getElementById('changePasswordModal')).show();
+    });
+    
+    // Download backup functionality
+    document.querySelector('button:contains("Download Backup")').addEventListener('click', function() {
+        const userData = {
+            profile: {
+                name: "{{ user.full_name }}",
+                email: "{{ user.email }}",
+                phone: "{{ user.phone or '' }}",
+                device_id: "{{ user.device_id }}",
+                member_since: "{{ user.created_at.isoformat() }}"
+            },
+            certificates: {{ user.certificates | map(attribute='code') | list | tojson }}
+        };
+        
+        const blob = new Blob([JSON.stringify(userData, null, 2)], { type: 'application/json' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'idvault_backup.json';
+        a.click();
+        window.URL.revokeObjectURL(url);
+    });
+});
+</script>
+{% endblock %}

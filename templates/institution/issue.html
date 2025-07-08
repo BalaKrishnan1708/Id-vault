@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Issue Certificate - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('institution.dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Issue Certificate</li>
+                </ol>
+            </nav>
+            <h2><i class="fas fa-plus me-2"></i>Issue New Certificate</h2>
+            <p class="text-muted">Create and issue a new certificate to a recipient</p>
+        </div>
+    </div>
+    
+    <!-- Issue Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-certificate me-2"></i>Certificate Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <!-- Holder Information -->
+                        <h6 class="border-bottom pb-2 mb-3">Holder Information</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="holder_name" class="form-label">Full Name *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="holder_name" 
+                                       name="holder_name" 
+                                       required
+                                       placeholder="Enter holder's full name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="holder_email" class="form-label">Email Address</label>
+                                <input type="email" 
+                                       class="form-control" 
+                                       id="holder_email" 
+                                       name="holder_email" 
+                                       placeholder="holder@example.com">
+                                <div class="form-text">If provided, certificate will be linked to user's account</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Certificate Details -->
+                        <h6 class="border-bottom pb-2 mb-3">Certificate Details</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <label for="certificate_title" class="form-label">Certificate Title *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="certificate_title" 
+                                       name="certificate_title" 
+                                       required
+                                       placeholder="e.g., Bachelor of Science in Computer Science">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="certificate_type" class="form-label">Certificate Type *</label>
+                                <select class="form-select" id="certificate_type" name="certificate_type" required>
+                                    <option value="">Select type...</option>
+                                    <option value="Academic Degree">Academic Degree</option>
+                                    <option value="Professional Certificate">Professional Certificate</option>
+                                    <option value="Training Certificate">Training Certificate</option>
+                                    <option value="Completion Certificate">Completion Certificate</option>
+                                    <option value="Achievement Award">Achievement Award</option>
+                                    <option value="Employment Certificate">Employment Certificate</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="date_of_issue" class="form-label">Date of Issue *</label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="date_of_issue" 
+                                       name="date_of_issue" 
+                                       required
+                                       max="{{ today }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="date_of_expiry" class="form-label">Expiry Date</label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="date_of_expiry" 
+                                       name="date_of_expiry"
+                                       placeholder="Leave blank for no expiry">
+                                <div class="form-text">Leave blank if certificate doesn't expire</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Additional Information -->
+                        <h6 class="border-bottom pb-2 mb-3">Additional Information</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label for="additional_notes" class="form-label">Additional Notes</label>
+                                <textarea class="form-control" 
+                                          id="additional_notes" 
+                                          name="additional_notes" 
+                                          rows="3"
+                                          placeholder="Any additional information about this certificate..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Preview Section -->
+                        <div class="card bg-light mb-4" id="previewSection" style="display: none;">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="fas fa-eye me-2"></i>Certificate Preview</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div id="previewContent">
+                                            <!-- Preview will be populated by JavaScript -->
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="border rounded p-3">
+                                            <i class="fas fa-qrcode" style="font-size: 4rem; color: #6c757d;"></i>
+                                            <p class="small text-muted mt-2">QR Code will be generated</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex gap-3">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="previewCertificate()">
+                                        <i class="fas fa-eye me-2"></i>Preview Certificate
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-certificate me-2"></i>Issue Certificate
+                                    </button>
+                                    <a href="{{ url_for('institution.dashboard') }}" class="btn btn-outline-danger">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Issuing Limit -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Issuing Capacity</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar" 
+                                 role="progressbar" 
+                                 style="width: {{ (current_user.certificates_issued / current_user.issuing_limit * 100) if current_user.issuing_limit > 0 else 0 }}%">
+                                {{ current_user.certificates_issued }} / {{ current_user.issuing_limit }}
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {{ current_user.issuing_limit - current_user.certificates_issued }} certificates remaining
+                        </small>
+                    </div>
+                    
+                    {% if current_user.certificates_issued >= current_user.issuing_limit %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-ban me-2"></i>
+                            <strong>Issuing limit reached!</strong><br>
+                            Contact administrator to increase your limit.
+                        </div>
+                    {% elif (current_user.issuing_limit - current_user.certificates_issued) <= 10 %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Low issuing capacity</strong><br>
+                            Consider requesting a limit increase.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Guidelines -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Issuing Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="small mb-0">
+                        <li>Ensure all information is accurate before issuing</li>
+                        <li>Double-check holder's name spelling</li>
+                        <li>Use official certificate titles</li>
+                        <li>Include expiry dates where applicable</li>
+                        <li>Keep records of issued certificates</li>
+                        <li>Contact support for certificate revocations</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Recent Templates -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-clock me-2"></i>Quick Templates</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="loadTemplate('degree')">
+                            <i class="fas fa-graduation-cap me-1"></i>Academic Degree
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="loadTemplate('training')">
+                            <i class="fas fa-book me-1"></i>Training Certificate
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="loadTemplate('completion')">
+                            <i class="fas fa-check me-1"></i>Completion Certificate
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Set today's date as default and max for issue date
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date_of_issue').value = today;
+    document.getElementById('date_of_issue').max = today;
+    
+    // Validate expiry date
+    document.getElementById('date_of_expiry').addEventListener('change', function() {
+        const issueDate = new Date(document.getElementById('date_of_issue').value);
+        const expiryDate = new Date(this.value);
+        
+        if (expiryDate <= issueDate) {
+            alert('Expiry date must be after the issue date.');
+            this.value = '';
+        }
+    });
+});
+
+function previewCertificate() {
+    const formData = new FormData(document.querySelector('form'));
+    const previewContent = document.getElementById('previewContent');
+    const previewSection = document.getElementById('previewSection');
+    
+    const holderName = formData.get('holder_name');
+    const certificateTitle = formData.get('certificate_title');
+    const certificateType = formData.get('certificate_type');
+    const dateOfIssue = formData.get('date_of_issue');
+    const dateOfExpiry = formData.get('date_of_expiry');
+    
+    if (!holderName || !certificateTitle || !certificateType || !dateOfIssue) {
+        alert('Please fill in all required fields before previewing.');
+        return;
+    }
+    
+    previewContent.innerHTML = `
+        <h5>Certificate Preview</h5>
+        <table class="table table-sm">
+            <tr><th>Holder Name:</th><td>${holderName}</td></tr>
+            <tr><th>Certificate Title:</th><td>${certificateTitle}</td></tr>
+            <tr><th>Type:</th><td>${certificateType}</td></tr>
+            <tr><th>Issue Date:</th><td>${new Date(dateOfIssue).toLocaleDateString()}</td></tr>
+            <tr><th>Expiry Date:</th><td>${dateOfExpiry ? new Date(dateOfExpiry).toLocaleDateString() : 'No expiry'}</td></tr>
+            <tr><th>Issuer:</th><td>{{ current_user.name }}</td></tr>
+        </table>
+    `;
+    
+    previewSection.style.display = 'block';
+    previewSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+function loadTemplate(type) {
+    const certificateTypeSelect = document.getElementById('certificate_type');
+    const certificateTitleInput = document.getElementById('certificate_title');
+    
+    switch(type) {
+        case 'degree':
+            certificateTypeSelect.value = 'Academic Degree';
+            certificateTitleInput.placeholder = 'e.g., Bachelor of Science in Computer Science';
+            break;
+        case 'training':
+            certificateTypeSelect.value = 'Training Certificate';
+            certificateTitleInput.placeholder = 'e.g., Advanced Python Programming Training';
+            break;
+        case 'completion':
+            certificateTypeSelect.value = 'Completion Certificate';
+            certificateTitleInput.placeholder = 'e.g., Project Management Course Completion';
+            break;
+    }
+}
+
+// Auto-save form data to localStorage
+function saveFormData() {
+    const formData = new FormData(document.querySelector('form'));
+    const data = {};
+    for (let [key, value] of formData.entries()) {
+        data[key] = value;
+    }
+    localStorage.setItem('certificate_draft', JSON.stringify(data));
+}
+
+// Restore form data from localStorage
+function restoreFormData() {
+    const saved = localStorage.getItem('certificate_draft');
+    if (saved) {
+        const data = JSON.parse(saved);
+        for (let [key, value] of Object.entries(data)) {
+            const element = document.querySelector(`[name="${key}"]`);
+            if (element && value) {
+                element.value = value;
+            }
+        }
+    }
+}
+
+// Auto-save every 30 seconds
+setInterval(saveFormData, 30000);
+
+// Clear saved data on successful submission
+document.querySelector('form').addEventListener('submit', function() {
+    localStorage.removeItem('certificate_draft');
+});
+
+// Restore data on page load
+document.addEventListener('DOMContentLoaded', restoreFormData);
+</script>
+{% endblock %}

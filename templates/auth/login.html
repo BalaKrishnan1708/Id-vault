@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Login - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login to IDVault
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="user_type" class="form-label">Account Type</label>
+                            <select class="form-select" id="user_type" name="user_type" required>
+                                <option value="user">Individual User</option>
+                                <option value="institution">Institution</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   id="email" 
+                                   name="email" 
+                                   required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" 
+                                   class="form-control" 
+                                   id="password" 
+                                   name="password" 
+                                   required>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="remember">
+                            <label class="form-check-label" for="remember">
+                                Remember me
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <hr>
+                    
+                    <div class="text-center">
+                        <p class="mb-2">Don't have an account?</p>
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-user-plus me-1"></i>Register as User
+                            </a>
+                            <a href="{{ url_for('institution.register') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-building me-1"></i>Register Institution
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Access Section -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6><i class="fas fa-info-circle me-2"></i>Quick Access</h6>
+                    <p class="small mb-2">You can verify certificates without an account:</p>
+                    <a href="{{ url_for('public.verify') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-search me-1"></i>Verify Certificate
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Demo Accounts -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6><i class="fas fa-key me-2"></i>Demo Accounts</h6>
+                    <p class="small">For testing purposes:</p>
+                    <ul class="small">
+                        <li><strong>Admin:</strong> admin@idvault.com / admin123</li>
+                        <li><strong>Institution:</strong> Register new institution</li>
+                        <li><strong>User:</strong> Register new user account</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const userTypeSelect = document.getElementById('user_type');
+    const emailInput = document.getElementById('email');
+    
+    userTypeSelect.addEventListener('change', function() {
+        if (this.value === 'admin') {
+            emailInput.placeholder = 'Admin email address';
+        } else if (this.value === 'institution') {
+            emailInput.placeholder = 'Institution email address';
+        } else {
+            emailInput.placeholder = 'Your email address';
+        }
+    });
+});
+</script>
+{% endblock %}

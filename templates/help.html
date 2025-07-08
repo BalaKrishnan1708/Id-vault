@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+
+{% block title %}Help & FAQ - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h2><i class="fas fa-question-circle me-2"></i>Help & FAQ</h2>
+            <p class="lead text-muted">Find answers to common questions about IDVault</p>
+        </div>
+    </div>
+    
+    <!-- Quick Help Search -->
+    <div class="row mb-5">
+        <div class="col-lg-8 offset-lg-2">
+            <div class="card">
+                <div class="card-body">
+                    <div class="input-group input-group-lg">
+                        <input type="text" 
+                               class="form-control" 
+                               id="helpSearch"
+                               placeholder="Search for help topics..."
+                               onkeyup="searchHelp()">
+                        <button class="btn btn-primary" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Help Categories -->
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-search text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Certificate Verification</h5>
+                    <p class="text-muted">Learn how to verify certificates and understand verification results</p>
+                    <a href="#verification-faq" class="btn btn-outline-primary">View FAQ</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-user text-success mb-3" style="font-size: 3rem;"></i>
+                    <h5>User Accounts</h5>
+                    <p class="text-muted">Manage your account, certificates, and security settings</p>
+                    <a href="#user-faq" class="btn btn-outline-success">View FAQ</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-building text-info mb-3" style="font-size: 3rem;"></i>
+                    <h5>Institutions</h5>
+                    <p class="text-muted">Information for institutions issuing certificates</p>
+                    <a href="#institution-faq" class="btn btn-outline-info">View FAQ</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Certificate Verification FAQ -->
+    <div class="row mb-5" id="verification-faq">
+        <div class="col-12">
+            <h3 class="border-bottom pb-2 mb-4">
+                <i class="fas fa-search me-2"></i>Certificate Verification
+            </h3>
+            
+            <div class="accordion" id="verificationAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#v1">
+                            How do I verify a certificate?
+                        </button>
+                    </h2>
+                    <div id="v1" class="accordion-collapse collapse show" data-bs-parent="#verificationAccordion">
+                        <div class="accordion-body">
+                            <p>To verify a certificate:</p>
+                            <ol>
+                                <li>Go to the <a href="{{ url_for('public.verify') }}">Certificate Verification</a> page</li>
+                                <li>Enter the 16-character certificate code in the format XXXX-XXXX-XXXX-XXXX</li>
+                                <li>Click "Verify Certificate"</li>
+                                <li>Review the verification results</li>
+                            </ol>
+                            <p>You can also scan QR codes using our mobile-friendly scanner if you have a user account.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#v2">
+                            Where do I find my certificate code?
+                        </button>
+                    </h2>
+                    <div id="v2" class="accordion-collapse collapse" data-bs-parent="#verificationAccordion">
+                        <div class="accordion-body">
+                            <p>The certificate code can be found in several places:</p>
+                            <ul>
+                                <li><strong>Physical certificates:</strong> Usually printed prominently on the document</li>
+                                <li><strong>Digital certificates:</strong> Included in the PDF or email notification</li>
+                                <li><strong>QR codes:</strong> Embedded within the QR code on the certificate</li>
+                                <li><strong>Your account:</strong> Listed in your user dashboard if you're registered</li>
+                            </ul>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                The code is always 16 characters long with dashes separating every 4 characters.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#v3">
+                            What do the verification results mean?
+                        </button>
+                    </h2>
+                    <div id="v3" class="accordion-collapse collapse" data-bs-parent="#verificationAccordion">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card border-success">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-check-circle text-success mb-2" style="font-size: 2rem;"></i>
+                                            <h6>Valid</h6>
+                                            <small>Certificate is authentic and current</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card border-warning">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-clock text-warning mb-2" style="font-size: 2rem;"></i>
+                                            <h6>Expired</h6>
+                                            <small>Certificate has passed its expiry date</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card border-danger">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-times-circle text-danger mb-2" style="font-size: 2rem;"></i>
+                                            <h6>Revoked</h6>
+                                            <small>Certificate has been cancelled by the issuer</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#v4">
+                            Why can't I find my certificate?
+                        </button>
+                    </h2>
+                    <div id="v4" class="accordion-collapse collapse" data-bs-parent="#verificationAccordion">
+                        <div class="accordion-body">
+                            <p>If you can't find your certificate, try these steps:</p>
+                            <ol>
+                                <li><strong>Check the code format:</strong> Ensure you're entering the code correctly (XXXX-XXXX-XXXX-XXXX)</li>
+                                <li><strong>Contact the issuer:</strong> The institution that issued your certificate can help locate it</li>
+                                <li><strong>Check your email:</strong> Look for the original certificate notification</li>
+                                <li><strong>Verify timing:</strong> Certificates may take a few minutes to appear in the system after issuance</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- User Account FAQ -->
+    <div class="row mb-5" id="user-faq">
+        <div class="col-12">
+            <h3 class="border-bottom pb-2 mb-4">
+                <i class="fas fa-user me-2"></i>User Accounts
+            </h3>
+            
+            <div class="accordion" id="userAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#u1">
+                            Do I need an account to verify certificates?
+                        </button>
+                    </h2>
+                    <div id="u1" class="accordion-collapse collapse show" data-bs-parent="#userAccordion">
+                        <div class="accordion-body">
+                            <p><strong>No, you don't need an account to verify certificates.</strong> Anyone can use our public verification tool.</p>
+                            <p>However, creating an account provides additional benefits:</p>
+                            <ul>
+                                <li>View all your certificates in one place</li>
+                                <li>QR code scanner for quick verification</li>
+                                <li>Automatic linking of certificates issued to your email</li>
+                                <li>Digital identity wallet</li>
+                                <li>Notification when new certificates are issued to you</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#u2">
+                            How do I link certificates to my account?
+                        </button>
+                    </h2>
+                    <div id="u2" class="accordion-collapse collapse" data-bs-parent="#userAccordion">
+                        <div class="accordion-body">
+                            <p>Certificates are automatically linked to your account when:</p>
+                            <ul>
+                                <li>An institution issues a certificate using your registered email address</li>
+                                <li>The email address on the certificate matches your account email</li>
+                            </ul>
+                            <p>If you have certificates that aren't showing up:</p>
+                            <ol>
+                                <li>Make sure the email address matches exactly</li>
+                                <li>Contact the issuing institution to update the email address</li>
+                                <li>Check that your account email is verified</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#u3">
+                            How do I use the QR scanner?
+                        </button>
+                    </h2>
+                    <div id="u3" class="accordion-collapse collapse" data-bs-parent="#userAccordion">
+                        <div class="accordion-body">
+                            <p>To use the QR scanner (requires user account):</p>
+                            <ol>
+                                <li>Log in to your account</li>
+                                <li>Go to the QR Scanner from your dashboard</li>
+                                <li>Click "Start Scanner" and allow camera access</li>
+                                <li>Point your camera at the QR code on the certificate</li>
+                                <li>The scanner will automatically detect and verify the certificate</li>
+                            </ol>
+                            <div class="alert alert-info">
+                                <i class="fas fa-mobile-alt me-2"></i>
+                                The QR scanner works best in good lighting with a stable camera position.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#u4">
+                            What is device ID binding?
+                        </button>
+                    </h2>
+                    <div id="u4" class="accordion-collapse collapse" data-bs-parent="#userAccordion">
+                        <div class="accordion-body">
+                            <p>Device ID binding is a security feature that:</p>
+                            <ul>
+                                <li>Links your account to specific devices</li>
+                                <li>Helps prevent unauthorized access</li>
+                                <li>Provides additional verification for certificate operations</li>
+                                <li>Creates an audit trail of device usage</li>
+                            </ul>
+                            <p>A unique device ID is automatically generated when you register and helps secure your account.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Institution FAQ -->
+    <div class="row mb-5" id="institution-faq">
+        <div class="col-12">
+            <h3 class="border-bottom pb-2 mb-4">
+                <i class="fas fa-building me-2"></i>For Institutions
+            </h3>
+            
+            <div class="accordion" id="institutionAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#i1">
+                            How do I register my institution?
+                        </button>
+                    </h2>
+                    <div id="i1" class="accordion-collapse collapse show" data-bs-parent="#institutionAccordion">
+                        <div class="accordion-body">
+                            <p>To register your institution:</p>
+                            <ol>
+                                <li>Go to the <a href="{{ url_for('institution.register') }}">Institution Registration</a> page</li>
+                                <li>Fill out the complete registration form with accurate information</li>
+                                <li>Use an official email address from your institution's domain</li>
+                                <li>Submit required verification documents</li>
+                                <li>Wait for admin approval (typically 1-3 business days)</li>
+                            </ol>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                All institution registrations are manually reviewed for security and authenticity.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#i2">
+                            What documents are required for verification?
+                        </button>
+                    </h2>
+                    <div id="i2" class="accordion-collapse collapse" data-bs-parent="#institutionAccordion">
+                        <div class="accordion-body">
+                            <p>Required documents typically include:</p>
+                            <ul>
+                                <li><strong>Registration Certificate:</strong> Official government registration</li>
+                                <li><strong>Accreditation Documents:</strong> Educational or professional accreditation</li>
+                                <li><strong>Domain Ownership:</strong> Proof of ownership of your email domain</li>
+                                <li><strong>Authorization Letter:</strong> Proof that you're authorized to represent the institution</li>
+                                <li><strong>Contact Verification:</strong> Phone number and address verification</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#i3">
+                            How do I issue certificates?
+                        </button>
+                    </h2>
+                    <div id="i3" class="accordion-collapse collapse" data-bs-parent="#institutionAccordion">
+                        <div class="accordion-body">
+                            <p>Once your institution is approved:</p>
+                            <ol>
+                                <li>Log in to your institution account</li>
+                                <li>Go to "Issue Certificate" from your dashboard</li>
+                                <li>Fill in the recipient and certificate details</li>
+                                <li>Review the information carefully</li>
+                                <li>Submit to issue the certificate</li>
+                            </ol>
+                            <p>Each certificate receives:</p>
+                            <ul>
+                                <li>A unique 16-character verification code</li>
+                                <li>QR code for quick verification</li>
+                                <li>Blockchain hash for security</li>
+                                <li>Automatic email notification (if recipient email provided)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#i4">
+                            What are issuing limits?
+                        </button>
+                    </h2>
+                    <div id="i4" class="accordion-collapse collapse" data-bs-parent="#institutionAccordion">
+                        <div class="accordion-body">
+                            <p>Issuing limits are set by administrators to:</p>
+                            <ul>
+                                <li>Prevent abuse of the system</li>
+                                <li>Ensure quality control</li>
+                                <li>Manage system resources</li>
+                                <li>Maintain platform integrity</li>
+                            </ul>
+                            <p>If you need to increase your limit:</p>
+                            <ol>
+                                <li>Contact your system administrator</li>
+                                <li>Provide justification for the increase</li>
+                                <li>Wait for approval</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contact Support -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h4><i class="fas fa-life-ring me-2"></i>Still Need Help?</h4>
+                    <p class="mb-4">Can't find the answer you're looking for? Our support team is here to help.</p>
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <a href="mailto:support@idvault.com" class="btn btn-light w-100">
+                                        <i class="fas fa-envelope me-1"></i>Email Support
+                                    </a>
+                                </div>
+                                <div class="col-md-4">
+                                    <a href="tel:+1234567890" class="btn btn-outline-light w-100">
+                                        <i class="fas fa-phone me-1"></i>Call Us
+                                    </a>
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-outline-light w-100" onclick="openChat()">
+                                        <i class="fas fa-comments me-1"></i>Live Chat
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function searchHelp() {
+    const searchTerm = document.getElementById('helpSearch').value.toLowerCase();
+    const accordionItems = document.querySelectorAll('.accordion-item');
+    
+    accordionItems.forEach(item => {
+        const button = item.querySelector('.accordion-button');
+        const body = item.querySelector('.accordion-body');
+        const text = (button.textContent + ' ' + body.textContent).toLowerCase();
+        
+        if (searchTerm === '' || text.includes(searchTerm)) {
+            item.style.display = 'block';
+            
+            // Highlight search term
+            if (searchTerm !== '') {
+                highlightText(button, searchTerm);
+                highlightText(body, searchTerm);
+            }
+        } else {
+            item.style.display = 'none';
+        }
+    });
+    
+    // Show "no results" message if no items are visible
+    const visibleItems = document.querySelectorAll('.accordion-item[style="display: block"], .accordion-item:not([style*="display: none"])');
+    if (visibleItems.length === 0 && searchTerm !== '') {
+        showNoResults();
+    } else {
+        hideNoResults();
+    }
+}
+
+function highlightText(element, searchTerm) {
+    // Simple highlighting - in production, you'd want more sophisticated highlighting
+    const text = element.innerHTML;
+    const highlightedText = text.replace(
+        new RegExp(searchTerm, 'gi'),
+        match => `<mark>${match}</mark>`
+    );
+    element.innerHTML = highlightedText;
+}
+
+function showNoResults() {
+    let noResultsDiv = document.getElementById('noResults');
+    if (!noResultsDiv) {
+        noResultsDiv = document.createElement('div');
+        noResultsDiv.id = 'noResults';
+        noResultsDiv.className = 'text-center py-5';
+        noResultsDiv.innerHTML = `
+            <i class="fas fa-search text-muted mb-3" style="font-size: 3rem;"></i>
+            <h5 class="text-muted">No results found</h5>
+            <p class="text-muted">Try different keywords or browse the categories above.</p>
+        `;
+        document.querySelector('.container').appendChild(noResultsDiv);
+    }
+    noResultsDiv.style.display = 'block';
+}
+
+function hideNoResults() {
+    const noResultsDiv = document.getElementById('noResults');
+    if (noResultsDiv) {
+        noResultsDiv.style.display = 'none';
+    }
+}
+
+function openChat() {
+    alert('Live chat feature coming soon! Please use email support for immediate assistance.');
+}
+
+// Smooth scrolling for anchor links
+document.addEventListener('DOMContentLoaded', function() {
+    const links = document.querySelectorAll('a[href^="#"]');
+    links.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+});
+
+// Auto-expand accordion items based on URL hash
+window.addEventListener('load', function() {
+    const hash = window.location.hash;
+    if (hash) {
+        const target = document.querySelector(hash);
+        if (target) {
+            // Find any accordion buttons in the target section and expand the first one
+            const accordionButton = target.querySelector('.accordion-button');
+            if (accordionButton && accordionButton.classList.contains('collapsed')) {
+                accordionButton.click();
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

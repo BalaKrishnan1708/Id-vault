@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Institution Registration - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-building me-2"></i>Institution Registration
+                    </h3>
+                    <p class="mb-0 mt-2">Register your institution to issue verified certificates</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <!-- Basic Information -->
+                        <h5 class="border-bottom pb-2 mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Basic Information
+                        </h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Institution Name *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="name" 
+                                       name="name" 
+                                       required
+                                       placeholder="Enter your institution's official name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="domain" class="form-label">Institution Domain *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="domain" 
+                                       name="domain" 
+                                       required
+                                       placeholder="example.edu"
+                                       pattern="^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9]\.[a-zA-Z]{2,}$">
+                                <div class="form-text">Your institution's email domain (e.g., university.edu)</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="email" class="form-label">Official Email Address *</label>
+                                <input type="email" 
+                                       class="form-control" 
+                                       id="email" 
+                                       name="email" 
+                                       required
+                                       placeholder="admin@yourinstitution.edu">
+                                <div class="form-text">Must use your institution's domain</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Contact Information -->
+                        <h5 class="border-bottom pb-2 mb-3">
+                            <i class="fas fa-user me-2"></i>Contact Information
+                        </h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="contact_person" class="form-label">Contact Person *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="contact_person" 
+                                       name="contact_person" 
+                                       required
+                                       placeholder="Full name of responsible person">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" 
+                                       class="form-control" 
+                                       id="phone" 
+                                       name="phone" 
+                                       placeholder="+1 (555) 123-4567">
+                            </div>
+                            <div class="col-12">
+                                <label for="address" class="form-label">Institution Address</label>
+                                <textarea class="form-control" 
+                                          id="address" 
+                                          name="address" 
+                                          rows="3"
+                                          placeholder="Full address of your institution"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Verification Information -->
+                        <h5 class="border-bottom pb-2 mb-3">
+                            <i class="fas fa-shield-alt me-2"></i>Verification Information
+                        </h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="registration_number" class="form-label">Registration Number</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="registration_number" 
+                                       name="registration_number" 
+                                       placeholder="Official registration/license number">
+                                <div class="form-text">Government or accreditation body registration number</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="website" class="form-label">Institution Website</label>
+                                <input type="url" 
+                                       class="form-control" 
+                                       id="website" 
+                                       name="website" 
+                                       placeholder="https://www.yourinstitution.edu">
+                            </div>
+                        </div>
+                        
+                        <!-- Account Security -->
+                        <h5 class="border-bottom pb-2 mb-3">
+                            <i class="fas fa-lock me-2"></i>Account Security
+                        </h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="password" class="form-label">Password *</label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="password" 
+                                       name="password" 
+                                       required
+                                       minlength="8"
+                                       pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$">
+                                <div class="form-text">Minimum 8 characters with uppercase, lowercase, number, and symbol</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="confirm_password" class="form-label">Confirm Password *</label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="confirm_password" 
+                                       name="confirm_password" 
+                                       required>
+                            </div>
+                        </div>
+                        
+                        <!-- Terms and Conditions -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the <a href="#" target="_blank">Terms of Service</a> and 
+                                    <a href="#" target="_blank">Institution Agreement</a> *
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="verification_consent" required>
+                                <label class="form-check-label" for="verification_consent">
+                                    I consent to verification of institution details by IDVault administrators *
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="data_processing">
+                                <label class="form-check-label" for="data_processing">
+                                    I agree to receive important notifications about my institution account
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Registration
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <p class="mb-2">Already have an account?</p>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login Here
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Registration Process Info -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6><i class="fas fa-process me-2"></i>Registration Process</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4 text-center">
+                            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                 style="width: 50px; height: 50px;">
+                                <strong>1</strong>
+                            </div>
+                            <h6>Submit Application</h6>
+                            <p class="small text-muted">Complete the registration form with accurate information</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="bg-warning text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                 style="width: 50px; height: 50px;">
+                                <strong>2</strong>
+                            </div>
+                            <h6>Verification</h6>
+                            <p class="small text-muted">Our team verifies your institution details and credentials</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                 style="width: 50px; height: 50px;">
+                                <strong>3</strong>
+                            </div>
+                            <h6>Approval</h6>
+                            <p class="small text-muted">Once approved, start issuing verified certificates</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Required for Verification:</h6>
+                        <ul class="small mb-0">
+                            <li>Valid institutional email address</li>
+                            <li>Official registration or accreditation documents</li>
+                            <li>Verification of authorized personnel</li>
+                            <li>Institution's official website</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const emailInput = document.getElementById('email');
+    const domainInput = document.getElementById('domain');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    
+    // Email domain validation
+    emailInput.addEventListener('blur', function() {
+        const email = this.value;
+        const domain = domainInput.value;
+        
+        if (email && domain) {
+            const emailDomain = email.split('@')[1];
+            if (emailDomain !== domain) {
+                this.setCustomValidity('Email domain must match the institution domain');
+            } else {
+                this.setCustomValidity('');
+            }
+        }
+    });
+    
+    // Domain format validation
+    domainInput.addEventListener('input', function() {
+        const domain = this.value.toLowerCase();
+        this.value = domain;
+        
+        // Check if email needs to be updated
+        const email = emailInput.value;
+        if (email) {
+            emailInput.dispatchEvent(new Event('blur'));
+        }
+    });
+    
+    // Password strength indicator
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        const strengthIndicator = document.getElementById('password-strength');
+        
+        if (!strengthIndicator) {
+            const indicator = document.createElement('div');
+            indicator.id = 'password-strength';
+            indicator.className = 'form-text';
+            this.parentNode.appendChild(indicator);
+        }
+        
+        const strength = calculatePasswordStrength(password);
+        const indicator = document.getElementById('password-strength');
+        
+        if (strength < 2) {
+            indicator.textContent = 'Password strength: Weak';
+            indicator.className = 'form-text text-danger';
+        } else if (strength < 4) {
+            indicator.textContent = 'Password strength: Medium';
+            indicator.className = 'form-text text-warning';
+        } else {
+            indicator.textContent = 'Password strength: Strong';
+            indicator.className = 'form-text text-success';
+        }
+    });
+    
+    // Password confirmation
+    function validatePasswordMatch() {
+        if (passwordInput.value !== confirmPasswordInput.value) {
+            confirmPasswordInput.setCustomValidity("Passwords don't match");
+        } else {
+            confirmPasswordInput.setCustomValidity('');
+        }
+    }
+    
+    passwordInput.addEventListener('change', validatePasswordMatch);
+    confirmPasswordInput.addEventListener('keyup', validatePasswordMatch);
+    
+    // Form submission validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        if (passwordInput.value !== confirmPasswordInput.value) {
+            e.preventDefault();
+            alert("Passwords don't match!");
+            return false;
+        }
+        
+        const email = emailInput.value;
+        const domain = domainInput.value;
+        const emailDomain = email.split('@')[1];
+        
+        if (emailDomain !== domain) {
+            e.preventDefault();
+            alert("Email domain must match the institution domain!");
+            return false;
+        }
+    });
+});
+
+function calculatePasswordStrength(password) {
+    let strength = 0;
+    
+    if (password.length >= 8) strength++;
+    if (/[a-z]/.test(password)) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/\d/.test(password)) strength++;
+    if (/[@$!%*?&]/.test(password)) strength++;
+    
+    return strength;
+}
+</script>
+{% endblock %}

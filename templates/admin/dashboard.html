@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h2>
+            <p class="text-muted">System overview and management controls</p>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-users text-primary mb-2" style="font-size: 2rem;"></i>
+                    <h4 class="mb-0">{{ stats.total_users }}</h4>
+                    <small class="text-muted">Total Users</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-building text-info mb-2" style="font-size: 2rem;"></i>
+                    <h4 class="mb-0">{{ stats.total_institutions }}</h4>
+                    <small class="text-muted">Institutions</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-certificate text-success mb-2" style="font-size: 2rem;"></i>
+                    <h4 class="mb-0">{{ stats.total_certificates }}</h4>
+                    <small class="text-muted">Certificates</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock text-warning mb-2" style="font-size: 2rem;"></i>
+                    <h4 class="mb-0">{{ stats.pending_institutions }}</h4>
+                    <small class="text-muted">Pending Approvals</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.institutions') }}?status=pending" class="btn btn-warning w-100">
+                                <i class="fas fa-clock me-2"></i>Review Pending
+                                {% if stats.pending_institutions > 0 %}
+                                    <span class="badge bg-light text-dark ms-1">{{ stats.pending_institutions }}</span>
+                                {% endif %}
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-users me-2"></i>Manage Users
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.certificates') }}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-certificate me-2"></i>View Certificates
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.audit') }}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-history me-2"></i>Audit Logs
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Analytics Charts -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Certificate Issuance Trend</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="certificateChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-pie-chart me-2"></i>Certificate Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Institution Status -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-building me-2"></i>Institution Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="institutionChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>System Health</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="text-center">
+                                <h5 class="text-success mb-1">99.9%</h5>
+                                <small class="text-muted">Uptime</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center">
+                                <h5 class="text-info mb-1">{{ stats.valid_certificates }}</h5>
+                                <small class="text-muted">Valid Certificates</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center">
+                                <h5 class="text-warning mb-1">{{ stats.revoked_certificates }}</h5>
+                                <small class="text-muted">Revoked</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center">
+                                <h5 class="text-primary mb-1">{{ stats.approved_institutions }}</h5>
+                                <small class="text-muted">Active Institutions</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-certificate me-2"></i>Recent Certificates</h6>
+                    <a href="{{ url_for('admin.certificates') }}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_certificates %}
+                        {% for certificate in recent_certificates %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-certificate"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 small">{{ certificate.holder_name }}</h6>
+                                <small class="text-muted">{{ certificate.certificate_title[:30] }}...</small>
+                                <div class="small text-muted">{{ certificate.created_at.strftime('%b %d, %Y') }}</div>
+                            </div>
+                            <span class="badge bg-{{ 'success' if certificate.get_status() == 'Valid' else 'warning' if certificate.get_status() == 'Expired' else 'danger' }}">
+                                {{ certificate.get_status() }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-certificate mb-2" style="font-size: 2rem;"></i>
+                            <p class="mb-0">No recent certificates</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-user-plus me-2"></i>Recent Users</h6>
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_registrations %}
+                        {% for user in recent_registrations %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 small">{{ user.full_name }}</h6>
+                                <small class="text-muted">{{ user.email }}</small>
+                                <div class="small text-muted">{{ user.created_at.strftime('%b %d, %Y') }}</div>
+                            </div>
+                            {% if user.is_suspended %}
+                                <span class="badge bg-danger">Suspended</span>
+                            {% elif user.is_verified %}
+                                <span class="badge bg-success">Verified</span>
+                            {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-user mb-2" style="font-size: 2rem;"></i>
+                            <p class="mb-0">No recent users</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-building me-2"></i>Recent Institutions</h6>
+                    <a href="{{ url_for('admin.institutions') }}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_institutions %}
+                        {% for institution in recent_institutions %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 40px; height: 40px;">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 small">{{ institution.name }}</h6>
+                                <small class="text-muted">{{ institution.domain }}</small>
+                                <div class="small text-muted">{{ institution.created_at.strftime('%b %d, %Y') }}</div>
+                            </div>
+                            {% if institution.is_approved %}
+                                <span class="badge bg-success">Approved</span>
+                            {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-building mb-2" style="font-size: 2rem;"></i>
+                            <p class="mb-0">No recent institutions</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Certificate Issuance Trend Chart
+const certificateCtx = document.getElementById('certificateChart').getContext('2d');
+const certificateData = {{ chart_data.daily_certificates | tojson }};
+
+new Chart(certificateCtx, {
+    type: 'line',
+    data: {
+        labels: certificateData.map(d => new Date(d.date).toLocaleDateString()),
+        datasets: [{
+            label: 'Certificates Issued',
+            data: certificateData.map(d => d.count),
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+
+// Certificate Status Pie Chart
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Valid', 'Revoked'],
+        datasets: [{
+            data: [{{ stats.valid_certificates }}, {{ stats.revoked_certificates }}],
+            backgroundColor: [
+                'rgba(40, 167, 69, 0.8)',
+                'rgba(220, 53, 69, 0.8)'
+            ],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Institution Status Chart
+const institutionCtx = document.getElementById('institutionChart').getContext('2d');
+const institutionData = {{ chart_data.institution_status | tojson }};
+
+new Chart(institutionCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Approved', 'Pending'],
+        datasets: [{
+            label: 'Institutions',
+            data: [institutionData.approved, institutionData.pending],
+            backgroundColor: [
+                'rgba(40, 167, 69, 0.8)',
+                'rgba(255, 193, 7, 0.8)'
+            ],
+            borderColor: [
+                'rgba(40, 167, 69, 1)',
+                'rgba(255, 193, 7, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+
+// Auto-refresh dashboard every 5 minutes
+setInterval(() => {
+    if (document.visibilityState === 'visible') {
+        location.reload();
+    }
+}, 300000);
+</script>
+{% endblock %}

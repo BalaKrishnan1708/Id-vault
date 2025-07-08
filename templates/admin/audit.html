@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Logs - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+                    <li class="breadcrumb-item active">Audit Logs</li>
+                </ol>
+            </nav>
+            <h2><i class="fas fa-history me-2"></i>Audit Logs</h2>
+            <p class="text-muted">Complete audit trail of all system activities</p>
+        </div>
+    </div>
+    
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Action Filter</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="action" 
+                                   value="{{ action_filter }}"
+                                   placeholder="e.g., certificate_issued, user_login...">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Entity Type</label>
+                            <select class="form-select" name="entity">
+                                <option value="">All Entities</option>
+                                <option value="certificate" {{ 'selected' if entity_filter == 'certificate' }}>Certificate</option>
+                                <option value="user" {{ 'selected' if entity_filter == 'user' }}>User</option>
+                                <option value="institution" {{ 'selected' if entity_filter == 'institution' }}>Institution</option>
+                                <option value="admin" {{ 'selected' if entity_filter == 'admin' }}>Admin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Date Range</label>
+                            <select class="form-select" name="date_range">
+                                <option value="">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="yesterday">Yesterday</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-1"></i>Filter
+                                </button>
+                                <a href="{{ url_for('admin.audit') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i>Clear
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Audit Summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Activity Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-certificate text-primary mb-2" style="font-size: 2rem;"></i>
+                                <h4 class="mb-0">--</h4>
+                                <small class="text-muted">Certificate Actions</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-user text-success mb-2" style="font-size: 2rem;"></i>
+                                <h4 class="mb-0">--</h4>
+                                <small class="text-muted">User Actions</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-building text-info mb-2" style="font-size: 2rem;"></i>
+                                <h4 class="mb-0">--</h4>
+                                <small class="text-muted">Institution Actions</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-shield-alt text-warning mb-2" style="font-size: 2rem;"></i>
+                                <h4 class="mb-0">--</h4>
+                                <small class="text-muted">Admin Actions</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Audit Logs -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        Audit Logs 
+                        {% if audit_logs.total %}
+                            <span class="badge bg-secondary">{{ audit_logs.total }}</span>
+                        {% endif %}
+                    </h5>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-primary" onclick="exportLogs()">
+                            <i class="fas fa-download me-1"></i>Export
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="refreshLogs()">
+                            <i class="fas fa-sync me-1"></i>Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if audit_logs.items %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="15%">Timestamp</th>
+                                        <th width="20%">Action</th>
+                                        <th width="15%">Entity</th>
+                                        <th width="15%">Performed By</th>
+                                        <th width="20%">Details</th>
+                                        <th width="15%">Source</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in audit_logs.items %}
+                                    <tr onclick="showLogDetails('{{ log.id }}')" style="cursor: pointer;">
+                                        <td>
+                                            <div class="small">
+                                                {{ log.timestamp.strftime('%b %d, %Y') }}<br>
+                                                <span class="text-muted">{{ log.timestamp.strftime('%I:%M %p') }}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if 'created' in log.action or 'issued' in log.action else 'warning' if 'updated' in log.action or 'approved' in log.action else 'danger' if 'revoked' in log.action or 'deleted' in log.action else 'info' }}">
+                                                {{ log.action.replace('_', ' ').title() }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ log.entity_type.title() }}</strong>
+                                                <br><small class="text-muted">ID: {{ log.entity_id }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                {{ log.performed_by_type.title() }}
+                                                <br><small class="text-muted">ID: {{ log.performed_by_id }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="small text-truncate" style="max-width: 200px;">
+                                                {{ log.details or 'No additional details' }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="small">
+                                                {% if log.ip_address %}
+                                                    <i class="fas fa-globe me-1"></i>{{ log.ip_address }}<br>
+                                                {% endif %}
+                                                {% if log.user_agent %}
+                                                    <span class="text-muted">{{ log.user_agent[:20] }}...</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        {% if audit_logs.pages > 1 %}
+                        <div class="card-footer">
+                            <nav aria-label="Audit log pagination">
+                                <ul class="pagination pagination-sm justify-content-center mb-0">
+                                    {% if audit_logs.has_prev %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('admin.audit', page=audit_logs.prev_num, action=action_filter, entity=entity_filter) }}">
+                                                Previous
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% for page_num in audit_logs.iter_pages() %}
+                                        {% if page_num %}
+                                            {% if page_num != audit_logs.page %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="{{ url_for('admin.audit', page=page_num, action=action_filter, entity=entity_filter) }}">
+                                                        {{ page_num }}
+                                                    </a>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item active">
+                                                    <span class="page-link">{{ page_num }}</span>
+                                                </li>
+                                            {% endif %}
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if audit_logs.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('admin.audit', page=audit_logs.next_num, action=action_filter, entity=entity_filter) }}">
+                                                Next
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                            
+                            <div class="text-center mt-2">
+                                <small class="text-muted">
+                                    Showing {{ audit_logs.per_page * (audit_logs.page - 1) + 1 }} to 
+                                    {{ audit_logs.per_page * audit_logs.page if audit_logs.has_next else audit_logs.total }} 
+                                    of {{ audit_logs.total }} log entries
+                                </small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-history text-muted mb-3" style="font-size: 4rem;"></i>
+                            <h5 class="text-muted">No audit logs found</h5>
+                            {% if action_filter or entity_filter %}
+                                <p class="text-muted">Try adjusting your filters to see more results.</p>
+                                <a href="{{ url_for('admin.audit') }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-times me-1"></i>Clear Filters
+                                </a>
+                            {% else %}
+                                <p class="text-muted">No system activities have been logged yet.</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Log Details Modal -->
+<div class="modal fade" id="logDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Audit Log Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="logDetailsContent">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="exportSingleLog()">
+                    <i class="fas fa-download me-1"></i>Export This Log
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function showLogDetails(logId) {
+    const modal = document.getElementById('logDetailsModal');
+    const content = document.getElementById('logDetailsContent');
+    
+    content.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading log details...</p>
+        </div>
+    `;
+    
+    new bootstrap.Modal(modal).show();
+    
+    // Simulate loading log details (in real implementation, this would be an AJAX call)
+    setTimeout(() => {
+        content.innerHTML = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Basic Information</h6>
+                    <table class="table table-borderless table-sm">
+                        <tr>
+                            <th width="40%">Log ID:</th>
+                            <td>${logId}</td>
+                        </tr>
+                        <tr>
+                            <th>Timestamp:</th>
+                            <td>January 15, 2024 at 2:30 PM</td>
+                        </tr>
+                        <tr>
+                            <th>Action:</th>
+                            <td><span class="badge bg-success">Certificate Issued</span></td>
+                        </tr>
+                        <tr>
+                            <th>Entity Type:</th>
+                            <td>Certificate</td>
+                        </tr>
+                        <tr>
+                            <th>Entity ID:</th>
+                            <td>12345</td>
+                        </tr>
+                        <tr>
+                            <th>Performed By:</th>
+                            <td>Institution (ID: 67)</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h6>Source Information</h6>
+                    <table class="table table-borderless table-sm">
+                        <tr>
+                            <th width="40%">IP Address:</th>
+                            <td>192.168.1.100</td>
+                        </tr>
+                        <tr>
+                            <th>User Agent:</th>
+                            <td class="small text-break">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36</td>
+                        </tr>
+                        <tr>
+                            <th>Session:</th>
+                            <td class="small">sess_abc123def456</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <h6>Additional Details</h6>
+            <div class="bg-light rounded p-3">
+                <code>Code: ABCD-1234-EFGH-5678, Holder: John Doe</code>
+            </div>
+            
+            <hr>
+            
+            <h6>Related Actions</h6>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2:25 PM</td>
+                            <td><span class="badge bg-info">Form Submitted</span></td>
+                            <td>Certificate issuance form submitted</td>
+                        </tr>
+                        <tr>
+                            <td>2:30 PM</td>
+                            <td><span class="badge bg-success">Certificate Issued</span></td>
+                            <td>Certificate successfully created and saved</td>
+                        </tr>
+                        <tr>
+                            <td>2:31 PM</td>
+                            <td><span class="badge bg-primary">Blockchain Submitted</span></td>
+                            <td>Certificate hash submitted to blockchain</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }, 1000);
+}
+
+function exportLogs() {
+    showToast('Exporting audit logs...', 'info');
+    
+    // Create CSV data (placeholder)
+    let csv = 'Timestamp,Action,Entity Type,Entity ID,Performed By,Details,IP Address\n';
+    csv += '"2024-01-15 14:30","Certificate Issued","Certificate","12345","Institution","Code: ABCD-1234","192.168.1.100"\n';
+    
+    // Download CSV
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'audit_logs.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function exportSingleLog() {
+    showToast('Exporting log details...', 'info');
+    bootstrap.Modal.getInstance(document.getElementById('logDetailsModal')).hide();
+}
+
+function refreshLogs() {
+    showToast('Refreshing audit logs...', 'info');
+    setTimeout(() => {
+        location.reload();
+    }, 1000);
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `toast show position-fixed top-0 end-0 m-3 text-bg-${type}`;
+    toast.innerHTML = `
+        <div class="toast-body">
+            ${message}
+        </div>
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+// Auto-refresh every 30 seconds
+setInterval(() => {
+    if (document.visibilityState === 'visible') {
+        location.reload();
+    }
+}, 30000);
+
+// Real-time updates indicator
+document.addEventListener('DOMContentLoaded', function() {
+    const indicator = document.createElement('div');
+    indicator.className = 'position-fixed bottom-0 end-0 p-3';
+    indicator.innerHTML = `
+        <div class="bg-success text-white rounded px-3 py-2 small">
+            <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>
+            Live monitoring active
+        </div>
+    `;
+    document.body.appendChild(indicator);
+});
+</script>
+{% endblock %}
