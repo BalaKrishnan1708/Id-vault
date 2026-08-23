@@ -1,7 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
-from models import Certificate, User
-from app import db
+from models_mongo import Certificate, User
 from utils import log_audit_action, validate_certificate_code
 
 user_bp = Blueprint('user', __name__)
@@ -20,8 +19,8 @@ def user_required(f):
 @login_required
 @user_required
 def dashboard():
-    # Get user's certificates
-    certificates = Certificate.query.filter_by(holder_id=current_user.id).order_by(Certificate.date_of_issue.desc()).all()
+    # Get user's certificates as list to avoid QuerySet serialization issues
+    certificates = list(Certificate.objects.filter(holder=current_user.id).order_by('-date_of_issue'))
     
     # Statistics
     total_certs = len(certificates)
@@ -64,9 +63,9 @@ def verify_code():
         flash('Invalid certificate code format.', 'error')
         return redirect(url_for('user.scanner'))
     
-    certificate = Certificate.query.filter_by(code=code).first()
+    certificate = Certificate.objects.filter(code=code).first()
     
-    if not certificate:
+    if certificate is None:
         flash('Certificate not found.', 'error')
         log_audit_action('user_verification_failed', 'certificate', 0, f'Code: {code}')
         return redirect(url_for('user.scanner'))
@@ -95,18 +94,18 @@ def profile():
                 flash('Invalid date format.', 'error')
                 return render_template('user/profile.html')
         
-        db.session.commit()
+        current_user.save()
         log_audit_action('profile_updated', 'user', current_user.id)
         flash('Profile updated successfully!', 'success')
         return redirect(url_for('user.profile'))
     
     return render_template('user/profile.html')
 
-@user_bp.route('/certificate/<int:cert_id>')
+@user_bp.route('/certificate/<string:cert_id>')
 @login_required
 @user_required
 def view_certificate(cert_id):
-    certificate = Certificate.query.filter_by(id=cert_id, holder_id=current_user.id).first()
+    certificate = Certificate.objects.filter(id=cert_id, holder=current_user).first()
     
     if not certificate:
         flash('Certificate not found.', 'error')

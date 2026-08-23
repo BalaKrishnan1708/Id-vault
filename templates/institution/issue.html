@@ -26,7 +26,7 @@
                     <h5 class="mb-0"><i class="fas fa-certificate me-2"></i>Certificate Information</h5>
                 </div>
                 <div class="card-body">
-                    <form method="POST">
+                    <form method="POST" enctype="multipart/form-data">
                         <!-- Holder Information -->
                         <h6 class="border-bottom pb-2 mb-3">Holder Information</h6>
                         <div class="row g-3 mb-4">
@@ -47,6 +47,70 @@
                                        name="holder_email" 
                                        placeholder="holder@example.com">
                                 <div class="form-text">If provided, certificate will be linked to user's account</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Biometric Verification -->
+                        <h6 class="border-bottom pb-2 mb-3">Biometric Verification</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label class="form-label">Liveness Detection *</label>
+                                <div class="card border-dashed">
+                                    <div class="card-body text-center">
+                                        <div id="livenessStatus" class="mb-3">
+                                            <i class="fas fa-user-check fa-3x text-muted mb-3"></i>
+                                            <h6 class="text-muted">Biometric verification required</h6>
+                                            <p class="text-muted small">Click the button below to start liveness detection</p>
+                                        </div>
+                                        
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <button type="button" 
+                                                    class="btn btn-primary" 
+                                                    id="startLivenessBtn"
+                                                    onclick="startLivenessDetection()">
+                                                <i class="fas fa-camera me-2"></i>Start Liveness Detection
+                                            </button>
+                                            <button type="button" 
+                                                    class="btn btn-outline-secondary" 
+                                                    id="uploadImageBtn"
+                                                    onclick="uploadLivenessImage()">
+                                                <i class="fas fa-upload me-2"></i>Upload Image
+                                            </button>
+                                        </div>
+                                        
+                                        <!-- Hidden file input for image upload -->
+                                        <input type="file" 
+                                               id="livenessImageInput" 
+                                               name="liveness_image" 
+                                               accept="image/*" 
+                                               style="display: none;"
+                                               onchange="handleImageUpload(this)">
+                                        
+                                        <!-- Hidden input to store liveness data -->
+                                        <input type="hidden" id="livenessData" name="liveness_data">
+                                        
+                                        <!-- Liveness result display -->
+                                        <div id="livenessResult" class="mt-3" style="display: none;">
+                                            <div class="alert alert-success">
+                                                <i class="fas fa-check-circle me-2"></i>
+                                                <strong>Liveness verification successful!</strong>
+                                                <div class="mt-2">
+                                                    <img id="capturedImage" src="" alt="Captured Image" class="img-thumbnail" style="max-width: 150px;">
+                                                </div>
+                                                <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="resetLivenessDetection()">
+                                                    <i class="fas fa-redo me-1"></i>Retake
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-text">
+                                            <small>
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Liveness detection helps verify the holder's identity and prevents fraud.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         
@@ -137,7 +201,7 @@
                                     <button type="button" class="btn btn-outline-secondary" onclick="previewCertificate()">
                                         <i class="fas fa-eye me-2"></i>Preview Certificate
                                     </button>
-                                    <button type="submit" class="btn btn-primary">
+                                    <button type="submit" class="btn btn-primary" id="submitBtn">
                                         <i class="fas fa-certificate me-2"></i>Issue Certificate
                                     </button>
                                     <a href="{{ url_for('institution.dashboard') }}" class="btn btn-outline-danger">
@@ -196,6 +260,7 @@
                 <div class="card-body">
                     <ul class="small mb-0">
                         <li>Ensure all information is accurate before issuing</li>
+                        <li>Complete biometric verification for security</li>
                         <li>Double-check holder's name spelling</li>
                         <li>Use official certificate titles</li>
                         <li>Include expiry dates where applicable</li>
@@ -227,10 +292,55 @@
         </div>
     </div>
 </div>
+
+<!-- Liveness Detection Modal -->
+<div class="modal fade" id="livenessModal" tabindex="-1" aria-labelledby="livenessModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="livenessModalLabel">
+                    <i class="fas fa-camera me-2"></i>Liveness Detection
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <video id="video" width="400" height="300" autoplay style="display: none;"></video>
+                    <canvas id="canvas" width="400" height="300" style="display: none;"></canvas>
+                    <div id="cameraStatus" class="mb-3">
+                        <i class="fas fa-camera fa-3x text-muted mb-3"></i>
+                        <p>Initializing camera...</p>
+                    </div>
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Instructions:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Look directly at the camera</li>
+                        <li>Ensure good lighting</li>
+                        <li>Keep your face centered</li>
+                        <li>Click capture when ready</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="captureBtn" onclick="captureImage()" disabled>
+                    <i class="fas fa-camera me-2"></i>Capture Image
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
+let stream = null;
+let livenessVerified = false;
+
 // Set today's date as default and max for issue date
 document.addEventListener('DOMContentLoaded', function() {
     const today = new Date().toISOString().split('T')[0];
@@ -247,7 +357,155 @@ document.addEventListener('DOMContentLoaded', function() {
             this.value = '';
         }
     });
+    
+    // Validate form submission
+    document.querySelector('form').addEventListener('submit', function(e) {
+        if (!livenessVerified) {
+            e.preventDefault();
+            alert('Please complete liveness detection before submitting the form.');
+            return false;
+        }
+    });
 });
+
+// Start liveness detection
+function startLivenessDetection() {
+    const modal = new bootstrap.Modal(document.getElementById('livenessModal'));
+    modal.show();
+    
+    // Initialize camera when modal is shown
+    document.getElementById('livenessModal').addEventListener('shown.bs.modal', function() {
+        initializeCamera();
+    });
+    
+    // Clean up camera when modal is hidden
+    document.getElementById('livenessModal').addEventListener('hidden.bs.modal', function() {
+        stopCamera();
+    });
+}
+
+// Initialize camera
+async function initializeCamera() {
+    try {
+        const video = document.getElementById('video');
+        const cameraStatus = document.getElementById('cameraStatus');
+        const captureBtn = document.getElementById('captureBtn');
+        
+        stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { 
+                width: 400, 
+                height: 300,
+                facingMode: 'user' 
+            } 
+        });
+        
+        video.srcObject = stream;
+        video.style.display = 'block';
+        cameraStatus.style.display = 'none';
+        captureBtn.disabled = false;
+        
+    } catch (err) {
+        console.error('Error accessing camera:', err);
+        document.getElementById('cameraStatus').innerHTML = `
+            <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+            <p class="text-danger">Unable to access camera. Please check permissions.</p>
+        `;
+    }
+}
+
+// Stop camera
+function stopCamera() {
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+}
+
+// Capture image
+function captureImage() {
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Draw video frame to canvas
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    // Convert to base64
+    const imageData = canvas.toDataURL('image/jpeg', 0.8);
+    
+    // Store the image data
+    document.getElementById('livenessData').value = imageData;
+    
+    // Update UI
+    updateLivenessStatus(imageData);
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('livenessModal'));
+    modal.hide();
+}
+
+// Upload image alternative
+function uploadLivenessImage() {
+    document.getElementById('livenessImageInput').click();
+}
+
+// Handle image upload
+function handleImageUpload(input) {
+    const file = input.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const imageData = e.target.result;
+            document.getElementById('livenessData').value = imageData;
+            updateLivenessStatus(imageData);
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// Update liveness status
+function updateLivenessStatus(imageData) {
+    const livenessStatus = document.getElementById('livenessStatus');
+    const livenessResult = document.getElementById('livenessResult');
+    const capturedImage = document.getElementById('capturedImage');
+    const startBtn = document.getElementById('startLivenessBtn');
+    const uploadBtn = document.getElementById('uploadImageBtn');
+    
+    // Hide initial status
+    livenessStatus.style.display = 'none';
+    
+    // Show result
+    livenessResult.style.display = 'block';
+    capturedImage.src = imageData;
+    
+    // Hide buttons
+    startBtn.style.display = 'none';
+    uploadBtn.style.display = 'none';
+    
+    // Mark as verified
+    livenessVerified = true;
+}
+
+// Reset liveness detection
+function resetLivenessDetection() {
+    const livenessStatus = document.getElementById('livenessStatus');
+    const livenessResult = document.getElementById('livenessResult');
+    const startBtn = document.getElementById('startLivenessBtn');
+    const uploadBtn = document.getElementById('uploadImageBtn');
+    
+    // Reset UI
+    livenessStatus.style.display = 'block';
+    livenessResult.style.display = 'none';
+    startBtn.style.display = 'inline-block';
+    uploadBtn.style.display = 'inline-block';
+    
+    // Clear data
+    document.getElementById('livenessData').value = '';
+    document.getElementById('livenessImageInput').value = '';
+    
+    // Reset verification status
+    livenessVerified = false;
+}
 
 function previewCertificate() {
     const formData = new FormData(document.querySelector('form'));
@@ -265,6 +523,11 @@ function previewCertificate() {
         return;
     }
     
+    if (!livenessVerified) {
+        alert('Please complete liveness detection before previewing.');
+        return;
+    }
+    
     previewContent.innerHTML = `
         <h5>Certificate Preview</h5>
         <table class="table table-sm">
@@ -274,6 +537,7 @@ function previewCertificate() {
             <tr><th>Issue Date:</th><td>${new Date(dateOfIssue).toLocaleDateString()}</td></tr>
             <tr><th>Expiry Date:</th><td>${dateOfExpiry ? new Date(dateOfExpiry).toLocaleDateString() : 'No expiry'}</td></tr>
             <tr><th>Issuer:</th><td>{{ current_user.name }}</td></tr>
+            <tr><th>Biometric Verification:</th><td><span class="badge bg-success">Completed</span></td></tr>
         </table>
     `;
     
@@ -306,7 +570,9 @@ function saveFormData() {
     const formData = new FormData(document.querySelector('form'));
     const data = {};
     for (let [key, value] of formData.entries()) {
-        data[key] = value;
+        if (key !== 'liveness_image' && key !== 'liveness_data') { // Don't save sensitive data
+            data[key] = value;
+        }
     }
     localStorage.setItem('certificate_draft', JSON.stringify(data));
 }

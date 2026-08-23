@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Institution Details - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2>Institution Details: {{ institution.name }}</h2>
+    <div class="mb-3">
+        <strong>Email:</strong> {{ institution.email }}
+    </div>
+    <div class="mb-3">
+        <strong>Domain:</strong> {{ institution.domain }}
+    </div>
+    <div class="mb-3">
+        <strong>Contact Person:</strong> {{ institution.contact_person }}
+    </div>
+    <div class="mb-3">
+        <strong>Phone:</strong> {{ institution.phone }}
+    </div>
+    <div class="mb-3">
+        <strong>Address:</strong> {{ institution.address }}
+    </div>
+    <div class="mb-3">
+        <strong>Registration Number:</strong> {{ institution.registration_number }}
+    </div>
+    <div class="mb-3">
+        <strong>Approved:</strong> {{ 'Yes' if institution.is_approved else 'No' }}
+    </div>
+    <div class="mb-3">
+        <strong>Verified:</strong> {{ 'Yes' if institution.is_verified else 'No' }}
+    </div>
+
+    <h3>Certificates Issued</h3>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Date of Issue</th>
+                <th>Date of Expiry</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cert in certificates %}
+            <tr>
+                <td>{{ cert.code }}</td>
+                <td>{{ cert.certificate_title }}</td>
+                <td>{{ cert.status }}</td>
+                <td>{{ cert.date_of_issue.strftime('%Y-%m-%d') }}</td>
+                <td>{{ cert.date_of_expiry.strftime('%Y-%m-%d') if cert.date_of_expiry else 'N/A' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No certificates found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Statistics</h3>
+    <ul>
+        <li>Total Issued: {{ stats.total_issued }}</li>
+        <li>Valid Certificates: {{ stats.valid }}</li>
+        <li>Revoked Certificates: {{ stats.revoked }}</li>
+    </ul>
+
+    <a href="{{ url_for('admin.institutions') }}" class="btn btn-secondary mt-3">Back to Institutions</a>
+</div>
+{% endblock %}

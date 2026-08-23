@@ -1,202 +1,303 @@
 {% extends "base.html" %}
+{% block title %}IDVault - Secure Certificate Verification{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="hero-section">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6">
-                <h1 class="display-4 fw-bold mb-4">Secure Certificate Verification</h1>
-                <p class="lead mb-4">
-                    IDVault provides blockchain-powered certificate verification that ensures authenticity and prevents fraud. 
-                    Trusted by institutions worldwide.
-                </p>
-                <div class="d-flex gap-3">
-                    <a href="{{ url_for('public.verify') }}" class="btn btn-light btn-lg">
-                        <i class="fas fa-search me-2"></i>Verify Certificate
-                    </a>
-                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg">
-                        Get Started
-                    </a>
-                </div>
-            </div>
-            <div class="col-lg-6 text-center">
-                <i class="fas fa-certificate" style="font-size: 10rem; opacity: 0.8;"></i>
-            </div>
+<!-- Hero Section with lively animated shapes and floating words -->
+<section class="hero-section d-flex align-items-center position-relative overflow-hidden" style="background: url('/static/js/hero-bg.jpg') center/cover no-repeat, radial-gradient(circle at center, #0d0b1a, #000000); min-height: 100vh;">
+  <!-- Animated floating shapes -->
+  <div class="floating-shape shape1"></div>
+  <div class="floating-shape shape2"></div>
+  <div class="floating-shape shape3"></div>
+  <div class="floating-shape shape4"></div>
+  <!-- Floating lively words -->
+  <div class="floating-word word1">Blockchain</div>
+  <div class="floating-word word2">Secure</div>
+  <div class="floating-word word3">Instant</div>
+  <div class="floating-word word4">Trusted</div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row align-items-center text-white" style="border-radius: 15px;">
+      <div class="col-lg-6" data-aos="fade-right">
+        <h1 class="display-3 fw-bold mb-4 animate__animated animate__fadeInDown">
+          <span class="hero-glow">Secure Certificate</span> <span style="color: #FFD600; text-shadow: 0 0 10px #FFD600;">Verification</span>
+        </h1>
+        <p class="lead mb-4 animate__animated animate__fadeInUp animate__delay-1s">
+          <span class="hero-highlight">IDVault</span> provides <span class="hero-highlight">blockchain-powered</span> certificate verification that ensures authenticity and prevents fraud.<br>
+          <span class="hero-highlight">Trusted</span> by institutions worldwide.
+        </p>
+        <div class="d-flex gap-3 animate__animated animate__zoomIn animate__delay-2s">
+          <a href="{{ url_for('public.verify') }}" class="btn btn-lg" style="background: linear-gradient(90deg, #a80077 0%, #66ff00 100%); color: white; border: none;">
+            <i class="fas fa-search me-2"></i>Verify Certificate
+          </a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg">
+            Get Started
+          </a>
         </div>
+      </div>
+      
     </div>
+  </div>
+  <!-- Lively Hero Section Styles & Animations -->
+  <style>
+    .floating-shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.18;
+      z-index: 1;
+      pointer-events: none;
+      filter: blur(2px);
+      animation: floatShape 12s infinite linear;
+    }
+    .shape1 { width: 180px; height: 180px; background: linear-gradient(135deg, #a80077 60%, #66ff00 100%); top: 8%; left: 5%; animation-delay: 0s; }
+    .shape2 { width: 120px; height: 120px; background: linear-gradient(135deg, #FFD600 60%, #a80077 100%); top: 70%; left: 10%; animation-delay: 2s; }
+    .shape3 { width: 140px; height: 140px; background: linear-gradient(135deg, #00eaff 60%, #a80077 100%); top: 20%; right: 8%; animation-delay: 4s; }
+    .shape4 { width: 90px; height: 90px; background: linear-gradient(135deg, #ff2a8a 60%, #FFD600 100%); bottom: 10%; right: 12%; animation-delay: 6s; }
+    @keyframes floatShape {
+      0% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-30px) scale(1.08); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .floating-word {
+      position: absolute;
+      font-size: 1.5rem;
+      font-weight: 700;
+      opacity: 0.18;
+      z-index: 1;
+      pointer-events: none;
+      text-shadow: 0 2px 12px #000, 0 0 8px #a80077;
+      animation: floatWord 10s infinite alternate ease-in-out;
+    }
+    .word1 { top: 18%; left: 18%; color: #FFD600; animation-delay: 0s; }
+    .word2 { top: 60%; left: 12%; color: #a80077; animation-delay: 2s; }
+    .word3 { top: 30%; right: 18%; color: #00eaff; animation-delay: 4s; }
+    .word4 { bottom: 18%; right: 10%; color: #ff2a8a; animation-delay: 6s; }
+    @keyframes floatWord {
+      0% { transform: translateY(0) scale(1); opacity: 0.18; }
+      50% { transform: translateY(-18px) scale(1.08); opacity: 0.28; }
+      100% { transform: translateY(0) scale(1); opacity: 0.18; }
+    }
+    .hero-glow {
+      text-shadow: 0 0 18px #a80077, 0 0 8px #FFD600;
+      letter-spacing: 1px;
+    }
+    .hero-highlight {
+      color: #FFD600;
+      font-weight: 600;
+      text-shadow: 0 0 8px #a80077;
+    }
+  </style>
 </section>
 
 <!-- Quick Verification Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <div class="card shadow">
-                    <div class="card-body p-4">
-                        <h3 class="text-center mb-4">
-                            <i class="fas fa-qrcode me-2"></i>Quick Certificate Verification
-                        </h3>
-                        <form action="{{ url_for('public.verify') }}" method="POST">
-                            <div class="input-group input-group-lg">
-                                <input type="text" 
-                                       class="form-control" 
-                                       name="code" 
-                                       placeholder="Enter certificate code (XXXX-XXXX-XXXX-XXXX)"
-                                       pattern="[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}"
-                                       title="Please enter a valid certificate code format"
-                                       required>
-                                <button class="btn btn-primary" type="submit">
-                                    <i class="fas fa-search me-1"></i>Verify
-                                </button>
-                            </div>
-                            <div class="form-text text-center mt-2">
-                                Enter the 16-character code from your certificate
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+<!-- Quick Verification Section -->
+<section class="py-5" style="background: linear-gradient(to right, #f5efff, #fff0f6); min-height: 60vh;">
+  <div class="container d-flex justify-content-center align-items-center h-100">
+    <div class="card shadow-lg rounded-4 px-4 py-5 w-100"
+         style="max-width: 750px;
+                border: 2px solid #a80077;
+                background: linear-gradient(135deg, #fff7fc, #f9e9ff);
+                box-shadow: 0 0 30px rgba(168, 0, 119, 0.2), 0 0 15px rgba(174, 0, 255, 0.1);
+                color: black;
+                transition: all 0.4s ease;"
+         data-aos="zoom-in">
+
+      <h2 class="text-center mb-3 animate__animated animate__zoomIn"
+          style="font-size: 2.3rem; font-weight: 700; color: #1a1a1a;">
+        <i class="fas fa-qrcode me-2 qr-icon"></i>
+        Quick Certificate Verification
+      </h2>
+
+      <p class="text-center text-muted mb-4" data-aos="fade-up" data-aos-delay="100">
+        Instantly check authenticity via certificate code or QR scan
+      </p>
+
+      <form action="{{ url_for('public.verify') }}" method="POST" data-aos="fade-up" data-aos-delay="200">
+        <div class="input-group input-group-lg mb-3">
+          <input type="text"
+                 class="form-control form-control-lg rounded-start"
+                 name="code"
+                 placeholder="XXXX-XXXX-XXXX-XXXX"
+                 pattern="[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}"
+                 title="Enter a valid 16-character code format"
+                 required>
+          <button class="btn btn-glow btn-lg rounded-end" type="submit">
+            <i class="fas fa-search me-1"></i>Verify
+          </button>
         </div>
+        <div class="form-text text-center mt-1 text-dark">
+          Enter the 16-character code from your certificate
+        </div>
+      </form>
     </div>
+  </div>
 </section>
 
+<!-- Styles -->
+<style>
+.qr-icon {
+  font-size: 2.2rem;
+  color: #a80077;
+  animation: rotatePulse 3s infinite ease-in-out;
+  display: inline-block;
+}
+
+.btn-glow {
+  background-color: #a80077;
+  color: white;
+  border: none;
+  box-shadow: 0 4px 15px rgba(168, 0, 119, 0.4);
+  transition: all 0.3s ease;
+}
+.btn-glow:hover {
+  background-color: #ff2a8a;
+  box-shadow: 0 6px 20px rgba(255, 42, 138, 0.5);
+  transform: scale(1.03);
+}
+
+@keyframes rotatePulse {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+</style>
+
+<!-- AOS + Animate CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 1000, once: true });
+</script>
+
+
 <!-- Features Section -->
-<section class="py-5 bg-body-secondary">
-    <div class="container">
-        <div class="row">
-            <div class="col-12 text-center mb-5">
-                <h2 class="display-5 fw-bold">Why Choose IDVault?</h2>
-                <p class="lead">Trusted by thousands of institutions and individuals worldwide</p>
-            </div>
-        </div>
-        
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card h-100 feature-card">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-shield-alt text-primary" style="font-size: 3rem;"></i>
-                        </div>
-                        <h5 class="card-title">Blockchain Security</h5>
-                        <p class="card-text">
-                            Every certificate is secured with blockchain technology, ensuring immutable verification records.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 feature-card">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-qrcode text-primary" style="font-size: 3rem;"></i>
-                        </div>
-                        <h5 class="card-title">QR Code Verification</h5>
-                        <p class="card-text">
-                            Instant verification using QR codes - simply scan and verify authenticity in seconds.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 feature-card">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-users text-primary" style="font-size: 3rem;"></i>
-                        </div>
-                        <h5 class="card-title">Multi-Role Access</h5>
-                        <p class="card-text">
-                            Designed for users, institutions, and administrators with role-based access control.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 feature-card">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-mobile-alt text-primary" style="font-size: 3rem;"></i>
-                        </div>
-                        <h5 class="card-title">Mobile Friendly</h5>
-                        <p class="card-text">
-                            Verify certificates on-the-go with our mobile-responsive interface and QR scanner.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 feature-card">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-clock text-primary" style="font-size: 3rem;"></i>
-                        </div>
-                        <h5 class="card-title">Real-time Status</h5>
-                        <p class="card-text">
-                            Check real-time certificate status including validity, expiration, and revocation.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 feature-card">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-chart-line text-primary" style="font-size: 3rem;"></i>
-                        </div>
-                        <h5 class="card-title">Analytics & Audit</h5>
-                        <p class="card-text">
-                            Complete audit trails and analytics for institutions and administrators.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
+<section class="py-5" style="background: linear-gradient(to right, #fdfbfb, #ebedee);">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-12 text-center">
+        <h2 class="display-5 fw-bold" style="color: #222;" data-aos="zoom-in">
+          Why Choose <span style="color: #FFD600;">IDVault</span>?
+        </h2>
+        <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+          Trusted by thousands of institutions and individuals worldwide
+        </p>
+      </div>
     </div>
+
+    <div class="row g-4 justify-content-center">
+      <!-- Feature Card Template -->
+      {% set features = [
+        {"icon": "fas fa-shield-alt", "title": "Blockchain Security", "desc": "Every certificate is secured with blockchain technology, ensuring immutable verification records.", "delay": 150},
+        {"icon": "fas fa-qrcode", "title": "QR Code Verification", "desc": "Instant verification using QR codes - simply scan and verify authenticity in seconds.", "delay": 200},
+        {"icon": "fas fa-users", "title": "Multi-Role Access", "desc": "Designed for users, institutions, and administrators with role-based access control.", "delay": 250},
+        {"icon": "fas fa-mobile-alt", "title": "Mobile Friendly", "desc": "Verify certificates on-the-go with our mobile-responsive interface and QR scanner.", "delay": 300},
+        {"icon": "fas fa-clock", "title": "Real-time Status", "desc": "Check real-time certificate status including validity, expiration, and revocation.", "delay": 350},
+        {"icon": "fas fa-chart-line", "title": "Analytics & Audit", "desc": "Complete audit trails and analytics for institutions and administrators.", "delay": 400}
+      ] %}
+      
+      {% for feature in features %}
+      <div class="col-md-4 col-sm-6" data-aos="zoom-in-up" data-aos-delay="{{ feature.delay }}">
+        <div class="card h-100 shadow feature-card border-0 text-center p-4 animate__animated animate__bounceIn">
+          <div class="icon-circle mb-3 mx-auto">
+            <i class="{{ feature.icon }} icon-style"></i>
+          </div>
+          <h5 class="card-title fw-bold text-dark">{{ feature.title }}</h5>
+          <p class="card-text text-muted">{{ feature.desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
 </section>
+
+<!-- Custom Styles -->
+<style>
+.icon-circle {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #a303eeff, #c309e4ff);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 123, 255, 0.2);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.icon-style {
+  font-size: 2rem;
+  color: white;
+}
+
+.feature-card {
+  background-color: #ffffff;
+  border-radius: 18px;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 20px 30px rgba(0, 0, 0, 0.08);
+}
+
+.feature-card:hover .icon-circle {
+  transform: rotate(10deg) scale(1.1);
+  box-shadow: 0 12px 24px rgba(0, 123, 255, 0.3);
+}
+</style>
+
+<!-- AOS Library -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 1000,
+    once: true,
+    easing: 'ease-in-out'
+  });
+</script>
+
+<!-- Animate.css for extra bounce -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
 
 <!-- Call to Action Section -->
 <section class="py-5">
     <div class="container">
         <div class="row">
             <div class="col-12 text-center">
-                <h2 class="display-6 fw-bold mb-4">Ready to Get Started?</h2>
-                <p class="lead mb-4">Join thousands of users and institutions using IDVault for secure certificate verification</p>
                 
+                <h2 class="display-6 fw-bold mb-4" style="color:rgb(32, 175, 211)">Ready to Get Started?</h2>
+                <p class="lead mb-4"  >Join thousands of users and institutions using IDVault for secure certificate verification</p>
+
                 <div class="row g-4 justify-content-center">
                     <div class="col-md-4">
                         <div class="card">
                             <div class="card-body text-center p-4">
-                                <i class="fas fa-user text-primary mb-3" style="font-size: 2rem;"></i>
+                                <i class="fas fa-user mb-3" style="font-size: 60px; color:#a80077;"></i>
                                 <h5>For Individuals</h5>
                                 <p>Verify certificates and manage your digital identity</p>
-                                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Register Now</a>
+                                <a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="background-color:rgb(107, 14, 132);">Register Now</a>
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-4">
                         <div class="card">
                             <div class="card-body text-center p-4">
-                                <i class="fas fa-building text-primary mb-3" style="font-size: 2rem;"></i>
+                                <i class="fas fa-building mb-3" style="font-size: 60px;color:#a80077;"></i>
                                 <h5>For Institutions</h5>
                                 <p>Issue secure, verifiable certificates</p>
-                                <a href="{{ url_for('institution.register') }}" class="btn btn-primary">Register Institution</a>
+                                <a href="{{ url_for('institution.register') }}" class="btn btn-primary" style="background-color:rgb(107, 14, 132);">Register Institution</a>
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-4">
                         <div class="card">
                             <div class="card-body text-center p-4">
-                                <i class="fas fa-search text-primary mb-3" style="font-size: 2rem;"></i>
+                                <i class="fas fa-search mb-3" style="font-size: 60px;color:#a80077;"></i>
                                 <h5>Verify Certificate</h5>
                                 <p>Instantly verify any certificate</p>
-                                <a href="{{ url_for('public.verify') }}" class="btn btn-outline-primary">Verify Now</a>
+                                <a href="{{ url_for('institution.register') }}" class="btn btn-primary" style="background-color:rgb(107, 14, 132);">Verify Now</a>
                             </div>
                         </div>
                     </div>
@@ -208,8 +309,61 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<!-- AOS Scroll Animation -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
 <script>
-// Add some interactivity to the verification form
+    AOS.init();
+</script>
+
+<style>
+@keyframes rotateIcon {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Base style */
+.animate-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    background-color: white;
+    color: black;
+    cursor: pointer;
+}
+
+/* Hover effect: box and icon zoom + text becomes white */
+.animate-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    background-color: #1e1e1e;
+    color: white;
+    cursor: pointer;
+}
+
+.animate-card:hover .hover-icon {
+    transform: scale(1.3);
+    color: white;
+    cursor: pointer;
+}
+
+.hover-icon {
+    transition: transform 0.3s ease, color 0.3s ease;
+    cursor: pointer;
+}
+
+.card-title, .card-text {
+    transition: color 0.3s ease;
+    color:white;
+    cursor: pointer;
+}
+
+.card-title:hover, .card-text:hover {
+    color:white;
+    cursor: pointer;
+}
+</style>
+
+<script>
+// Certificate code formatter
 document.addEventListener('DOMContentLoaded', function() {
     const codeInput = document.querySelector('input[name="code"]');
     if (codeInput) {

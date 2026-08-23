@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- About Section -->
+<section class="py-5" style="background: radial-gradient(circle at top, #0d0b1a, #000000); min-height: 90vh;">
+  <div class="container">
+    
+    <!-- Header -->
+    <div class="row justify-content-center text-center mb-5">
+      <div class="col-lg-9">
+        <h1 class="display-4 fw-bold mb-3 text-white" data-aos="fade-up">
+          About <span style="color: #FFD600;">IDVault</span>
+        </h1>
+        <p class="lead text-light" data-aos="fade-up" data-aos-delay="100">
+          🛡 <strong>IDVault</strong> is a secure digital platform designed to protect, store, and verify certificates in a tamper-proof way.<br>
+          It empowers individuals and organizations to manage credentials with <span class="fw-semibold text-white">trust, speed, and transparency</span>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Features Grid -->
+    <div class="row g-4 text-center">
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="p-4 border-0 rounded-4 shadow bg-dark text-white h-100">
+          <i class="fas fa-lock fa-2x mb-3 text-warning"></i>
+          <h5 class="fw-bold">Tamper-Proof Security</h5>
+          <p class="text-light">Blockchain, encryption & secure storage ensure certificates can't be faked or altered.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="p-4 border-0 rounded-4 shadow bg-dark text-white h-100">
+          <i class="fas fa-qrcode fa-2x mb-3 text-warning"></i>
+          <h5 class="fw-bold">Real-Time Verification</h5>
+          <p class="text-light">Use QR codes or API to instantly verify authenticity anywhere, anytime.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="400">
+        <div class="p-4 border-0 rounded-4 shadow bg-dark text-white h-100">
+          <i class="fas fa-fingerprint fa-2x mb-3 text-warning"></i>
+          <h5 class="fw-bold">Biometric & Liveness Checks</h5>
+          <p class="text-light">Advanced liveness and biometric detection prevents impersonation or forgery.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mission Section -->
+    <div class="row justify-content-center mt-5">
+      <div class="col-lg-10 text-center">
+        <h2 class="fw-bold mb-3 text-white" data-aos="fade-up">Our Mission</h2>
+        <p class="lead text-light" data-aos="fade-up" data-aos-delay="100">
+          🔍 Eliminate fake job certificates and make professional verification <span class="fw-semibold text-white">easy, reliable, and secure</span>.
+        </p>
+        <p class="text-light" data-aos="fade-up" data-aos-delay="200">
+          Whether you're a job seeker, employer, or institution, IDVault simplifies trust with seamless digital verification tools — empowering honest professionals and organizations worldwide.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AOS & Animate -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 1000, once: true });
+</script>
+
+{% endblock %}

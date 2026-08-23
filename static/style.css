@@ -1,0 +1,28 @@
+/* style.css for IDSecureVault */
+body {
+    font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+    background: linear-gradient(135deg, #0a192f 0%, #172a46 100%);
+    color: #fff;
+}
+.card {
+    background: rgba(20, 20, 30, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+.form-control.bg-dark {
+    background: rgba(20, 20, 30, 0.8) !important;
+    color: #fff !important;
+    border: 1px solid #2c3e50;
+}
+.btn-primary {
+    background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
+    border: none;
+}
+.btn-primary:hover {
+    background: linear-gradient(90deg, #0056b3 0%, #007bff 100%);
+}
+.alert {
+    border-radius: 0.5rem;
+}

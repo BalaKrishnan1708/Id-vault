@@ -1,19 +1,32 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from werkzeug.security import generate_password_hash
-from models import Certificate, Institution, User
-from app import db
+from models_mongo import Certificate, Institution, User
 from utils import (generate_certificate_code, generate_qr_code, calculate_certificate_hash, 
                    store_blockchain_hash, log_audit_action, validate_email_domain)
 from datetime import datetime, date
 import re
 
+from blueprints.institution_extension import institution_extension_bp
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from werkzeug.security import generate_password_hash
+from models_mongo import Certificate, Institution, User
+from utils import (generate_certificate_code, generate_qr_code, calculate_certificate_hash, 
+                   store_blockchain_hash, log_audit_action, validate_email_domain)
+
 institution_bp = Blueprint('institution', __name__)
+
+institution_bp.register_blueprint(institution_extension_bp)
 
 def institution_required(f):
     """Decorator to ensure only institutions can access"""
     def decorated_function(*args, **kwargs):
-        if not current_user.is_authenticated or current_user.user_type != 'institution':
+        print(f"institution_required: is_authenticated={current_user.is_authenticated}, user_type={getattr(current_user, 'user_type', None)}")
+        if not current_user.is_authenticated:
+            flash('Please log in to access this page.', 'error')
+            return redirect(url_for('auth.login'))
+        if current_user.user_type != 'institution':
             flash('Access denied. Institutions only.', 'error')
             return redirect(url_for('public.index'))
         if not current_user.is_approved:
@@ -56,7 +69,7 @@ def register():
             return render_template('institution/register.html')
         
         # Check if email or domain already exists
-        existing = Institution.query.filter(
+        existing = Institution.objects.filter(
             (Institution.email == email) | (Institution.domain == domain)
         ).first()
         
@@ -78,8 +91,7 @@ def register():
             is_approved=False
         )
         
-        db.session.add(new_institution)
-        db.session.commit()
+        new_institution.save()
         
         log_audit_action('institution_registered', 'institution', new_institution.id)
         
@@ -93,7 +105,7 @@ def register():
 @institution_required
 def dashboard():
     # Get institution's issued certificates
-    certificates = Certificate.query.filter_by(issuer_id=current_user.id).order_by(Certificate.created_at.desc()).all()
+    certificates = Certificate.objects.filter(issuer=current_user.id).order_by('-created_at')
     
     # Statistics
     total_issued = len(certificates)
@@ -128,6 +140,7 @@ def issue():
         certificate_type = request.form.get('certificate_type')
         date_of_issue_str = request.form.get('date_of_issue')
         date_of_expiry_str = request.form.get('date_of_expiry')
+        face_image = request.files.get('face_image')
         
         # Validation
         if not all([holder_name, certificate_title, certificate_type, date_of_issue_str]):
@@ -152,15 +165,35 @@ def issue():
             flash('Invalid date format.', 'error')
             return render_template('institution/issue.html')
         
-        # Generate unique certificate code
+        # Generate unique certificate code with retry limit
+        max_attempts = 5
+        attempts = 0
         code = generate_certificate_code()
-        while Certificate.query.filter_by(code=code).first():
+        while Certificate.objects.filter(code=code).first():
+            attempts += 1
+            if attempts >= max_attempts:
+                flash('Failed to generate unique certificate code. Please try again.', 'error')
+                return render_template('institution/issue.html')
             code = generate_certificate_code()
         
         # Find holder if email provided
         holder = None
         if holder_email:
-            holder = User.query.filter_by(email=holder_email).first()
+            holder = User.objects.filter(email=holder_email).first()
+        
+        # Save face image if provided
+        face_image_path = None
+        if face_image:
+            filename = f"face_{code}_{int(datetime.utcnow().timestamp())}.png"
+            save_path = f"static/face_images/{filename}"
+            face_image.save(save_path)
+            face_image_path = save_path
+        
+        # Check for existing certificate with same code before creating
+        existing_cert = Certificate.objects.filter(code=code).first()
+        if existing_cert:
+            flash('Certificate with this code already exists. Please try again.', 'error')
+            return render_template('institution/issue.html')
         
         # Create certificate
         certificate = Certificate(
@@ -171,8 +204,12 @@ def issue():
             certificate_type=certificate_type,
             date_of_issue=date_of_issue,
             date_of_expiry=date_of_expiry,
-            holder_id=holder.id if holder else None,
-            issuer_id=current_user.id
+            holder=holder if holder else None,
+            issuer=current_user,
+            face_image_path=face_image_path,
+            liveness_verified=request.form.get('liveness_verified') == 'true',  # Capture liveness verification
+            blockchain_tx_hash=None,  # Set default or update after blockchain interaction
+            block_number=None  # Set default or update after blockchain interaction
         )
         
         # Calculate and store blockchain hash
@@ -188,12 +225,11 @@ def issue():
         blockchain_hash = store_blockchain_hash(code, data_hash)
         certificate.blockchain_hash = blockchain_hash
         
-        db.session.add(certificate)
+        certificate.save()
         
         # Update institution's certificate count
         current_user.certificates_issued += 1
-        
-        db.session.commit()
+        current_user.save()
         
         log_audit_action('certificate_issued', 'certificate', certificate.id, 
                         f'Code: {code}, Holder: {holder_name}')
@@ -207,36 +243,78 @@ def issue():
 @login_required
 @institution_required
 def certificates():
-    page = request.args.get('page', 1, type=int)
+    from flask_paginate import Pagination, get_page_parameter
+
+    class PaginationWrapper:
+        def __init__(self, items, page, per_page, total):
+            self.items = items
+            self.page = page
+            self.per_page = per_page
+            self.total = total
+            self.pages = (total + per_page - 1) // per_page
+
+        @property
+        def has_prev(self):
+            return self.page > 1
+
+        @property
+        def has_next(self):
+            return self.page < self.pages
+
+        @property
+        def prev_num(self):
+            return self.page - 1 if self.has_prev else None
+
+        @property
+        def next_num(self):
+            return self.page + 1 if self.has_next else None
+
+        def iter_pages(self, left_edge=2, left_current=2,
+                       right_current=5, right_edge=2):
+            last = 0
+            for num in range(1, self.pages + 1):
+                if num <= left_edge or \
+                   (num > self.page - left_current - 1 and
+                    num < self.page + right_current) or \
+                   num > self.pages - right_edge:
+                    if last + 1 != num:
+                        yield None
+                    yield num
+                    last = num
+
+    page = request.args.get(get_page_parameter(), type=int, default=1)
     search = request.args.get('search', '')
     status_filter = request.args.get('status', '')
-    
-    query = Certificate.query.filter_by(issuer_id=current_user.id)
-    
+
+    query = Certificate.objects.filter(issuer=current_user)
+
     if search:
         query = query.filter(
             (Certificate.holder_name.contains(search)) |
             (Certificate.certificate_title.contains(search)) |
             (Certificate.code.contains(search))
         )
-    
-    if status_filter:
-        query = query.filter_by(status=status_filter)
-    
-    certificates = query.order_by(Certificate.created_at.desc()).paginate(
-        page=page, per_page=20, error_out=False
-    )
-    
-    return render_template('institution/certificates.html', 
-                         certificates=certificates, 
-                         search=search, 
-                         status_filter=status_filter)
 
-@institution_bp.route('/certificate/<int:cert_id>')
+    if status_filter:
+        query = query.filter(status=status_filter)
+
+    total = query.count()
+    per_page = 20
+    certificates = query.order_by('-created_at').skip((page - 1) * per_page).limit(per_page)
+
+    pagination = PaginationWrapper(certificates, page, per_page, total)
+
+    return render_template('institution/certificates.html',
+                           certificates=pagination,
+                           pagination=pagination,
+                           search=search,
+                           status_filter=status_filter)
+
+@institution_bp.route('/certificate/<string:cert_id>')
 @login_required
 @institution_required
 def view_certificate(cert_id):
-    certificate = Certificate.query.filter_by(id=cert_id, issuer_id=current_user.id).first()
+    certificate = Certificate.objects(id=cert_id, issuer=current_user.id).first()
     
     if not certificate:
         flash('Certificate not found.', 'error')
@@ -250,11 +328,11 @@ def view_certificate(cert_id):
                          certificate=certificate, 
                          qr_code=qr_code)
 
-@institution_bp.route('/revoke/<int:cert_id>', methods=['POST'])
+@institution_bp.route('/revoke/<string:cert_id>', methods=['POST'])
 @login_required
 @institution_required
 def revoke_certificate(cert_id):
-    certificate = Certificate.query.filter_by(id=cert_id, issuer_id=current_user.id).first()
+    certificate = Certificate.objects(id=cert_id, issuer=current_user.id).first()
     
     if not certificate:
         flash('Certificate not found.', 'error')
@@ -270,7 +348,7 @@ def revoke_certificate(cert_id):
     certificate.revoked_at = datetime.utcnow()
     certificate.revoked_reason = reason
     
-    db.session.commit()
+    certificate.save()
     
     log_audit_action('certificate_revoked', 'certificate', certificate.id, 
                     f'Code: {certificate.code}, Reason: {reason}')
@@ -283,11 +361,42 @@ def revoke_certificate(cert_id):
 @institution_required
 def users():
     # Get users who have certificates from this institution
-    user_ids = db.session.query(Certificate.holder_id).filter(
-        Certificate.issuer_id == current_user.id,
-        Certificate.holder_id.isnot(None)
-    ).distinct().all()
+    user_ids = Certificate.objects(issuer=current_user.id, holder__ne=None).distinct('holder')
     
-    users = User.query.filter(User.id.in_([uid[0] for uid in user_ids])).all()
+    users = User.objects(id__in=user_ids)
     
     return render_template('institution/users.html', users=users)
+
+import io
+from flask import send_file, url_for, jsonify
+# Removed WeasyPrint import due to system dependency issues
+# from weasyprint import HTML
+from utils import send_email_alert, format_certificate_data_for_pdf, log_audit_action
+
+@institution_bp.route('/certificate/<string:cert_id>/pdf')
+@login_required
+@institution_required
+def generate_certificate_pdf(cert_id):
+    # Deprecated route, use institution_extension blueprint for PDF generation
+    return "PDF generation moved to institution_extension blueprint", 410
+
+@institution_bp.route('/certificate/<string:cert_id>/notify', methods=['POST'])
+@login_required
+@institution_required
+def notify_certificate_holder(cert_id):
+    certificate = Certificate.objects(id=cert_id, issuer=current_user.id).first()
+    if not certificate:
+        return jsonify({'success': False, 'message': 'Certificate not found.'}), 404
+    if not certificate.holder_email:
+        return jsonify({'success': False, 'message': 'Holder email not available.'}), 400
+
+    verification_url = url_for('public.verify', code=certificate.code, _external=True)
+    subject = f'Your Certificate {certificate.certificate_title} is Available'
+    message = f'Dear {certificate.holder_name},\n\nYour certificate "{certificate.certificate_title}" has been issued. You can verify it here: {verification_url}\n\nBest regards,\nIDVault Team'
+
+    email_sent = send_email_alert(certificate.holder_email, subject, message)
+    if email_sent:
+        log_audit_action('notify_holder', 'certificate', str(certificate.id), f'Notification sent to {certificate.holder_email}')
+        return jsonify({'success': True, 'message': 'Notification sent successfully.'})
+    else:
+        return jsonify({'success': False, 'message': 'Failed to send notification email.'}), 500

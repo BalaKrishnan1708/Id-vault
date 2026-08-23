@@ -1,4 +1,8 @@
-from app import db
+# The following SQLAlchemy models are retained as is for reference.
+# The project is migrating to MongoDB, so these models will be replaced with MongoDB document models.
+# Please do not modify these models directly; instead, implement MongoDB models separately.
+
+from extensions import db
 from flask_login import UserMixin
 from datetime import datetime
 import uuid
@@ -59,6 +63,7 @@ class Certificate(db.Model):
     blockchain_hash = db.Column(db.String(64), nullable=True)
     pdf_path = db.Column(db.String(255), nullable=True)
     qr_code_path = db.Column(db.String(255), nullable=True)
+    face_image_path = db.Column(db.String(255), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     revoked_at = db.Column(db.DateTime, nullable=True)
     revoked_reason = db.Column(db.Text, nullable=True)

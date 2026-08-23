@@ -1,186 +1,299 @@
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}IDVault - Secure Certificate Verification{% endblock %}</title>
-    
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
-    
-    <!-- Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Custom CSS -->
-    <style>
-        .navbar-brand {
-            font-weight: bold;
-            font-size: 1.5rem;
-        }
-        
-        .hero-section {
-            background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-info) 100%);
-            color: white;
-            padding: 4rem 0;
-        }
-        
-        .feature-card {
-            transition: transform 0.2s;
-        }
-        
-        .feature-card:hover {
-            transform: translateY(-5px);
-        }
-        
-        .certificate-card {
-            border-left: 4px solid var(--bs-primary);
-        }
-        
-        .status-valid {
-            color: var(--bs-success);
-        }
-        
-        .status-revoked {
-            color: var(--bs-danger);
-        }
-        
-        .status-expired {
-            color: var(--bs-warning);
-        }
-        
-        .qr-scanner-container {
-            max-width: 400px;
-            margin: 0 auto;
-        }
-        
-        .stats-card {
-            background: var(--bs-body-bg);
-            border: 1px solid var(--bs-border-color);
-            border-radius: 0.5rem;
-        }
-    </style>
-    
-    {% block extra_head %}{% endblock %}
-</head>
-<body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="{{ url_for('public.index') }}">
-                <i class="fas fa-shield-alt me-2"></i>IDVault
-            </a>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('public.index') }}">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('public.verify') }}">Verify Certificate</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('public.help') }}">Help</a>
-                    </li>
-                </ul>
-                
-                <ul class="navbar-nav">
-                    {% if current_user.is_authenticated %}
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-user me-1"></i>
-                                {% if current_user.user_type == 'user' %}
-                                    {{ current_user.full_name }}
-                                {% elif current_user.user_type == 'institution' %}
-                                    {{ current_user.name }}
-                                {% elif current_user.user_type == 'admin' %}
-                                    {{ current_user.username }} (Admin)
-                                {% endif %}
-                            </a>
-                            <ul class="dropdown-menu">
-                                {% if current_user.user_type == 'user' %}
-                                    <li><a class="dropdown-item" href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('user.wallet') }}">Identity Wallet</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('user.scanner') }}">QR Scanner</a></li>
-                                {% elif current_user.user_type == 'institution' %}
-                                    <li><a class="dropdown-item" href="{{ url_for('institution.dashboard') }}">Dashboard</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('institution.issue') }}">Issue Certificate</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('institution.certificates') }}">Manage Certificates</a></li>
-                                {% elif current_user.user_type == 'admin' %}
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.institutions') }}">Institutions</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.users') }}">Users</a></li>
-                                    <li><a class="dropdown-item" href="{{ url_for('admin.audit') }}">Audit Logs</a></li>
-                                {% endif %}
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
-                            </ul>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.register') }}">Register</a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </div>
-        </div>
-    </nav>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}IDVault - Secure Certificate Verification{% endblock %}</title>
 
-    <!-- Flash Messages -->
-    <div class="container mt-3">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <style>
+    :root {
+      --bs-body-bg: #0a0d14;
+      --bs-body-color: #e5e7eb;
+      --bs-primary: #1e40af;
+      --bs-primary-rgb: 30, 64, 175;
+      --bs-secondary: #374151;
+      --bs-dark: #111827;
+      --bs-light: #374151;
+    }
+
+    body {
+      background-color: var(--bs-body-bg);
+      color: var(--bs-body-color);
+      min-height: 100vh;
+      background-image: linear-gradient(to bottom right, #0a0d14, #111827);
+    }
+
+    .bg-dark {
+      background-color: rgba(17, 24, 39, 0.8) !important;
+    }
+
+    .card {
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(59, 130, 246, 0.1);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+                  0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .navbar {
+      background-color: #1f2937 !important;
+      border-bottom: 1px solid #374151;
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.5rem;
+      color: #93c5fd !important;
+    }
+
+    .card {
+      background-color: #1f2937;
+      border-color: #374151;
+    }
+
+    .btn-primary {
+      background-color: #1e40af;
+      border-color: #1e3a8a;
+    }
+
+    .btn-primary:hover {
+      background-color: #1e3a8a;
+      border-color: #1e3a8a;
+    }
+
+    .form-control, .form-select {
+      background-color: #374151;
+      border-color: #4b5563;
+      color: #e5e7eb;
+    }
+
+    .form-control:focus, .form-select:focus {
+      background-color: #4b5563;
+      border-color: #60a5fa;
+      color: #e5e7eb;
+    }
+
+    .text-muted {
+      color: #9ca3af !important;
+    }
+
+    .theme-toggle-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-size: 1.2rem;
+      color: white;
+    }
+
+    .hero-section {
+      background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-info) 100%);
+      color: white;
+      padding: 4rem 0;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .certificate-card {
+      border-left: 4px solid var(--bs-primary);
+    }
+
+    .status-valid { color: var(--bs-success); }
+    .status-revoked { color: var(--bs-danger); }
+    .status-expired { color: var(--bs-warning); }
+
+    .qr-scanner-container {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .stats-card {
+      background: var(--bs-body-bg);
+      border: 1px solid var(--bs-border-color);
+      border-radius: 0.5rem;
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('public.index') }}">
+        <i class="fas fa-shield-alt me-2"></i>IDVault
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.index') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.verify') }}">Verify Certificate</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.help') }}">Help</a></li>
+         <li class="nav-item"><a class="nav-link" href="{{ url_for('public.about') }}">About</a></li>
+        </ul>
+
+        <ul class="navbar-nav align-items-center">
+
+
+          {% if current_user.is_authenticated %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                <i class="fas fa-user me-1"></i>
+                {% if current_user.user_type == 'user' %}
+                  {{ current_user.full_name }}
+                {% elif current_user.user_type == 'institution' %}
+                  {{ current_user.name }}
+                {% elif current_user.user_type == 'admin' %}
+                  {{ current_user.username }} (Admin)
+                {% endif %}
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                {% if current_user.user_type == 'user' %}
+                  <li><a class="dropdown-item" href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('user.wallet') }}">Identity Wallet</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('user.scanner') }}">QR Scanner</a></li>
+                {% elif current_user.user_type == 'institution' %}
+                  <li><a class="dropdown-item" href="{{ url_for('institution.dashboard') }}">Dashboard</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('institution.issue') }}">Issue Certificate</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('institution.certificates') }}">Manage Certificates</a></li>
+                {% elif current_user.user_type == 'admin' %}
+                  <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('admin.institutions') }}">Institutions</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('admin.users') }}">Users</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('admin.audit') }}">Audit Logs</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>
+              </ul>
+            </li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+<footer class="bg-black text-light pt-5 pb-4 mt-5" style="font-family: 'Segoe UI', sans-serif;">
+  <div class="container">
+    <div class="row">
+
+      <!-- Logo & Description -->
+      <div class="col-md-6 mb-4">
+        <h4 class="fw-bold" style="color: #FFD600;">IDVault</h4>
+        <p class="text-muted">
+          Your trusted blockchain-powered platform for secure, real-time certificate verification. 
+          Designed for institutions, professionals, and transparency.
+        </p>
+
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-md-3 mb-4">
+        <h6 class="fw-semibold text-uppercase mb-3">Quick Links</h6>
+        <ul class="list-unstyled">
+          <li><a href="{{ url_for('public.verify') }}" class="footer-link"> Verify Certificate</a></li>
+          <li><a href="{{ url_for('public.help') }}" class="footer-link"> Help & FAQ</a></li>
+          <li><a href="{{ url_for('institution.register') }}" class="footer-link"> Register Institution</a></li>
+          <li><a href="{{ url_for('public.about') }}" class="footer-link"> About</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="col-md-3 mb-4">
+        <h6 class="fw-semibold text-uppercase mb-3">Contact</h6>
+        <p class="mb-1"><i class="fas fa-envelope me-2"></i>svceinfosys@gmail.com
+        <p><i class="fas fa-map-marker-alt me-2"></i>Chennai, India</p>
+      </div>
     </div>
 
-    <!-- Main Content -->
-    <main>
-        {% block content %}{% endblock %}
-    </main>
+    <hr class="bg-secondary" />
 
-    <!-- Footer -->
-    <footer class="bg-dark text-light py-4 mt-5">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6">
-                    <h5>IDVault</h5>
-                    <p>Secure blockchain-based certificate verification platform.</p>
-                </div>
-                <div class="col-md-6">
-                    <h6>Quick Links</h6>
-                    <ul class="list-unstyled">
-                        <li><a href="{{ url_for('public.verify') }}" class="text-light">Verify Certificate</a></li>
-                        <li><a href="{{ url_for('public.help') }}" class="text-light">Help & FAQ</a></li>
-                        <li><a href="{{ url_for('institution.register') }}" class="text-light">Register Institution</a></li>
-                    </ul>
-                </div>
-            </div>
-            <hr>
-            <div class="text-center">
-                <p>&copy; 2025 IDVault. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
+    <div class="text-center small text-muted">
+      &copy; 2025 <span style="color: #FFD600;">IDVault</span>. All rights reserved.
+    </div>
+  </div>
+</footer>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Chart.js for admin dashboard -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    {% block extra_scripts %}{% endblock %}
+<!-- Styles -->
+<style>
+.footer-link {
+  color: #cccccc;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+.footer-link:hover {
+  color: #FFD600;
+  text-decoration: underline;
+}
+</style>
+
+<!-- Font Awesome (if not already loaded) -->
+<script src="https://kit.fontawesome.com/a2e0e6ad46.js" crossorigin="anonymous"></script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Chart.js (optional) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Dark/Light Mode Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const toggleBtn = document.getElementById('theme-toggle');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const storedTheme = localStorage.getItem('theme');
+
+      const applyTheme = (theme) => {
+        document.documentElement.setAttribute('data-bs-theme', theme);
+        toggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      };
+
+      applyTheme(storedTheme || (prefersDark ? 'dark' : 'light'));
+
+      toggleBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-bs-theme');
+        const newTheme = current === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('theme', newTheme);
+        applyTheme(newTheme);
+      });
+    });
+  </script>
+
+  {% block extra_scripts %}{% endblock %}
 </body>
 </html>

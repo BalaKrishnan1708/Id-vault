@@ -1,0 +1,32 @@
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+blueprints/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment / Secrets
+.env
+
+# Database / Instance
+instance/
+*.db
+*.sqlite3
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Large model binaries (>50MB)
+*.weights
+*.dat
+*.h5
+*.pt
+

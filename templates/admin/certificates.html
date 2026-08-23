@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Certificates{% endblock %}
+
+{% block content %}
+<h1>Certificates Management</h1>
+
+<form method="get" action="{{ url_for('admin.certificates') }}">
+    <input type="text" name="search" placeholder="Search certificates" value="{{ search }}">
+    <select name="status">
+        <option value="">All Statuses</option>
+        <option value="Valid" {% if status_filter == 'Valid' %}selected{% endif %}>Valid</option>
+        <option value="Revoked" {% if status_filter == 'Revoked' %}selected{% endif %}>Revoked</option>
+        <option value="Expired" {% if status_filter == 'Expired' %}selected{% endif %}>Expired</option>
+    </select>
+    <select name="issuer">
+        <option value="">All Issuers</option>
+        {% for institution in institutions %}
+        <option value="{{ institution.id }}" {% if issuer_filter == institution.id|string %}selected{% endif %}>{{ institution.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Holder Name</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Issuer</th>
+            <th>Date of Issue</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cert in certificates.items %}
+        <tr>
+            <td>{{ cert.code }}</td>
+            <td>{{ cert.holder_name }}</td>
+            <td>{{ cert.certificate_title }}</td>
+            <td>{{ cert.status }}</td>
+            <td>{{ cert.issuer.name }}</td>
+            <td>{{ cert.date_of_issue.strftime('%Y-%m-%d') }}</td>
+            <td>
+                <form method="post" action="{{ url_for('admin.revoke_certificate', cert_id=cert.id) }}">
+                    <button type="submit" onclick="return confirm('Are you sure you want to revoke this certificate?');">Revoke</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7">No certificates found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if certificates.has_prev %}
+<a href="{{ url_for('admin.certificates', page=certificates.prev_num) }}">Previous</a>
+{% endif %}
+{% if certificates.has_next %}
+<a href="{{ url_for('admin.certificates', page=certificates.next_num) }}">Next</a>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Blockchain Ledger{% endblock %}
+
+{% block content %}
+<h1>Blockchain Ledger Entries</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Certificate Code</th>
+            <th>Data Hash</th>
+            <th>Transaction Hash</th>
+            <th>Block Number</th>
+            <th>Status</th>
+            <th>Timestamp</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in ledger_entries.items %}
+        <tr>
+            <td>{{ entry.certificate_code }}</td>
+            <td>{{ entry.data_hash }}</td>
+            <td>{{ entry.transaction_hash }}</td>
+            <td>{{ entry.block_number or 'N/A' }}</td>
+            <td>{{ entry.status }}</td>
+            <td>{{ entry.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">No blockchain ledger entries found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if ledger_entries.has_prev %}
+<a href="{{ url_for('admin.blockchain', page=ledger_entries.prev_num) }}">Previous</a>
+{% endif %}
+{% if ledger_entries.has_next %}
+<a href="{{ url_for('admin.blockchain', page=ledger_entries.next_num) }}">Next</a>
+{% endif %}
+
+{% endblock %}

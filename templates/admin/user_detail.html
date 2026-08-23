@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}User Details - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.users') }}">Users</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ user.full_name }}</li>
+        </ol>
+    </nav>
+
+    <h2>User Details</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>{{ user.full_name }}</h5>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Phone:</strong> {{ user.phone or 'N/A' }}</p>
+            <p><strong>Device ID:</strong> {{ user.device_id or 'N/A' }}</p>
+            <p><strong>Date of Birth:</strong> {{ user.date_of_birth or 'N/A' }}</p>
+            <p><strong>National ID:</strong> {{ user.national_id or 'N/A' }}</p>
+            <p><strong>Verified:</strong> {{ 'Yes' if user.is_verified else 'No' }}</p>
+            <p><strong>Suspended:</strong> {{ 'Yes' if user.is_suspended else 'No' }}</p>
+            <p><strong>Registered On:</strong> {{ user.created_at.strftime('%b %d, %Y') }}</p>
+        </div>
+    </div>
+
+    <h3>Certificates</h3>
+    {% if certificates.items %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Title</th>
+                    <th>Issuer</th>
+                    <th>Status</th>
+                    <th>Date of Issue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cert in certificates.items %}
+                <tr>
+                    <td><code>{{ cert.code }}</code></td>
+                    <td>{{ cert.certificate_title }}</td>
+                    <td>{{ cert.issuer.name }}</td>
+                    <td>
+                        {% if cert.status == 'Valid' %}
+                            <span class="badge bg-success">Valid</span>
+                        {% elif cert.status == 'Revoked' %}
+                            <span class="badge bg-danger">Revoked</span>
+                        {% elif cert.status == 'Expired' %}
+                            <span class="badge bg-warning">Expired</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ cert.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ cert.date_of_issue.strftime('%b %d, %Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if certificates.pages > 1 %}
+    <nav aria-label="Certificate pagination">
+        <ul class="pagination pagination-sm justify-content-center">
+            {% if certificates.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('admin.view_user', user_id=user.id, page=certificates.prev_num) }}">Previous</a>
+            </li>
+            {% endif %}
+            {% for page_num in certificates.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num != certificates.page %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('admin.view_user', user_id=user.id, page=page_num) }}">{{ page_num }}</a></li>
+                    {% else %}
+                    <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                    {% endif %}
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+            {% endfor %}
+            {% if certificates.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('admin.view_user', user_id=user.id, page=certificates.next_num) }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <p>No certificates found for this user.</p>
+    {% endif %}
+</div>
+{% endblock %}

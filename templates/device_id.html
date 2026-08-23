@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Device ID - IDVault{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow text-center">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">Your Device ID</h3>
+        </div>
+        <div class="card-body">
+          {% if device_id %}
+            <p class="lead">This is your unique device identifier:</p>
+            <div class="alert alert-info display-6 py-3">{{ device_id }}</div>
+          {% else %}
+            <div class="alert alert-danger">Unable to fetch device ID.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

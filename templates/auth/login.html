@@ -8,91 +8,101 @@
         <div class="col-md-6 col-lg-5">
             <div class="card shadow">
                 <div class="card-header bg-primary text-white text-center">
-                    <h3 class="mb-0">
-                        <i class="fas fa-sign-in-alt me-2"></i>Login to IDVault
-                    </h3>
+                    <h3 class="mb-0"><i class="fas fa-sign-in-alt me-2"></i>Login to IDVault</h3>
                 </div>
                 <div class="card-body p-4">
-                    <form method="POST">
-                        <div class="mb-3">
-                            <label for="user_type" class="form-label">Account Type</label>
-                            <select class="form-select" id="user_type" name="user_type" required>
-                                <option value="user">Individual User</option>
-                                <option value="institution">Institution</option>
-                                <option value="admin">Administrator</option>
-                            </select>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email Address</label>
-                            <input type="email" 
-                                   class="form-control" 
-                                   id="email" 
-                                   name="email" 
-                                   required>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input type="password" 
-                                   class="form-control" 
-                                   id="password" 
-                                   name="password" 
-                                   required>
-                        </div>
-                        
-                        <div class="mb-3 form-check">
-                            <input type="checkbox" class="form-check-input" id="remember">
-                            <label class="form-check-label" for="remember">
-                                Remember me
-                            </label>
-                        </div>
-                        
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-primary btn-lg">
-                                <i class="fas fa-sign-in-alt me-2"></i>Login
-                            </button>
-                        </div>
-                    </form>
-                    
-                    <hr>
-                    
-                    <div class="text-center">
-                        <p class="mb-2">Don't have an account?</p>
-                        <div class="d-grid gap-2">
-                            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">
-                                <i class="fas fa-user-plus me-1"></i>Register as User
-                            </a>
-                            <a href="{{ url_for('institution.register') }}" class="btn btn-outline-secondary">
-                                <i class="fas fa-building me-1"></i>Register Institution
-                            </a>
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+
+                    <!-- Switch Option for Login Modes -->
+                    <div class="mb-3">
+                        <label class="form-label">Login Mode</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="loginModeSwitch">
+                            <label class="form-check-label" for="loginModeSwitch">Digital ID Login</label>
                         </div>
                     </div>
+
+                    <!-- Standard Login Form -->
+                    <div id="standardLoginForm">
+                        <form method="POST">
+                            <input type="hidden" name="login_mode" value="standard">
+                            <div class="mb-3">
+                                <label for="user_type" class="form-label">Account Type</label>
+                                <select class="form-select" id="user_type" name="user_type" required>
+                                    <option value="user">Individual User</option>
+                                    <option value="institution">Institution</option>
+                                    <option value="admin">Administrator</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="Email address" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">Login</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Digital ID Login Form -->
+                    <div id="digitalIdLoginForm" style="display: none;">
+                        <form method="POST">
+                            <input type="hidden" name="login_mode" value="device">
+                            <div class="mb-3">
+                                <label for="user_type_2" class="form-label">Account Type</label>
+                                <select class="form-select" id="user_type_2" name="user_type" required>
+                                    <option value="user">Individual User</option>
+                                    <option value="institution">Institution</option>
+                                    <option value="admin">Administrator</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Digital ID</label>
+                                <input type="text" class="form-control" id="device_id_visible" readonly style="pointer-events: none; border-right: none; border-radius: 0.375rem 0 0 0.375rem;">
+                                <input type="hidden" name="device_id" id="device_id_hidden">
+                                <div class="form-text text-primary small" id="deviceIdDisplay"></div>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success">Login with Device ID</button>
+                            </div>
+                        </form>
+                    </div>
+
                 </div>
             </div>
-            
-            <!-- Quick Access Section -->
+
             <div class="card mt-4">
-                <div class="card-body">
-                    <h6><i class="fas fa-info-circle me-2"></i>Quick Access</h6>
-                    <p class="small mb-2">You can verify certificates without an account:</p>
-                    <a href="{{ url_for('public.verify') }}" class="btn btn-outline-primary btn-sm">
-                        <i class="fas fa-search me-1"></i>Verify Certificate
+                <div class="card-body text-center">
+                    <p class="small">Need an account?</p>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary btn-sm me-2">Register as User</a>
+                    <a href="{{ url_for('institution.register') }}" class="btn btn-outline-secondary btn-sm">Register Institution</a>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <div class="text-sm">
+                    <a href="{{ url_for('auth.forgot_password') }}" class="font-medium text-indigo-600 hover:text-indigo-500">
+                        Forgot your password?
                     </a>
                 </div>
             </div>
-            
-            <!-- Demo Accounts -->
-            <div class="card mt-3">
-                <div class="card-body">
-                    <h6><i class="fas fa-key me-2"></i>Demo Accounts</h6>
-                    <p class="small">For testing purposes:</p>
-                    <ul class="small">
-                        <li><strong>Admin:</strong> admin@idvault.com / admin123</li>
-                        <li><strong>Institution:</strong> Register new institution</li>
-                        <li><strong>User:</strong> Register new user account</li>
-                    </ul>
-                </div>
+
+            <div>
+                <button type="submit"
             </div>
         </div>
     </div>
@@ -101,19 +111,44 @@
 
 {% block extra_scripts %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const userTypeSelect = document.getElementById('user_type');
-    const emailInput = document.getElementById('email');
-    
-    userTypeSelect.addEventListener('change', function() {
-        if (this.value === 'admin') {
-            emailInput.placeholder = 'Admin email address';
-        } else if (this.value === 'institution') {
-            emailInput.placeholder = 'Institution email address';
-        } else {
-            emailInput.placeholder = 'Your email address';
-        }
+    document.addEventListener('DOMContentLoaded', function () {
+        const loginModeSwitch = document.getElementById('loginModeSwitch');
+        const standardLoginForm = document.getElementById('standardLoginForm');
+        const digitalIdLoginForm = document.getElementById('digitalIdLoginForm');
+        const deviceIdVisible = document.getElementById('device_id_visible');
+        const deviceIdHidden = document.getElementById('device_id_hidden');
+        const deviceIdDisplay = document.getElementById('deviceIdDisplay');
+
+        // Fetch device ID from backend
+        fetch("{{ url_for('auth.get_device_id') }}")
+            .then(response => response.json())
+            .then(data => {
+                if (data.device_id) {
+                    deviceIdVisible.value = data.device_id;
+                    deviceIdHidden.value = data.device_id;
+                    deviceIdDisplay.textContent = `Your Device ID: ${data.device_id}`;
+                }
+            });
+
+        // Toggle between login modes
+        loginModeSwitch.addEventListener('change', function () {
+            if (loginModeSwitch.checked) {
+                standardLoginForm.style.display = 'none';
+                digitalIdLoginForm.style.display = 'block';
+            } else {
+                standardLoginForm.style.display = 'block';
+                digitalIdLoginForm.style.display = 'none';
+            }
+        });
+
+        // Fetch and display the device ID
+        fetch('/auth/get_device_id')
+            .then(response => response.json())
+            .then(data => {
+                const deviceId = data.device_id;
+                deviceIdField.value = deviceId;
+            })
+            .catch(error => console.error('Error fetching device ID:', error));
     });
-});
 </script>
 {% endblock %}

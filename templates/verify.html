@@ -3,11 +3,11 @@
 {% block title %}Verify Certificate - IDVault{% endblock %}
 
 {% block content %}
-<div class="container py-5">
+<div class="container py-5" style="background: linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(20, 20, 20, 0.9) 100%);">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
+            <div class="card shadow" style="background: rgba(10, 10, 10, 0.8);">
+                <div class="card-header bg-dark text-white">
                     <h3 class="mb-0">
                         <i class="fas fa-search me-2"></i>Certificate Verification
                     </h3>
@@ -17,7 +17,7 @@
                         <div class="mb-4">
                             <label for="code" class="form-label">Certificate Code</label>
                             <input type="text" 
-                                   class="form-control form-control-lg" 
+                                   class="form-control bg-dark text-white" 
                                    id="code"
                                    name="code" 
                                    placeholder="XXXX-XXXX-XXXX-XXXX"
@@ -25,29 +25,29 @@
                                    title="Please enter a valid certificate code format"
                                    value="{{ prefilled_code or '' }}"
                                    required>
-                            <div class="form-text">
+                            <div class="form-text text-white-50">
                                 Enter the 16-character code found on your certificate
                             </div>
                         </div>
                         
                         <div class="d-grid">
-                            <button type="submit" class="btn btn-primary btn-lg">
+                            <button type="submit" class="btn btn-dark btn-lg">
                                 <i class="fas fa-search me-2"></i>Verify Certificate
                             </button>
                         </div>
                     </form>
                     
                     <div class="text-center mt-4">
-                        <p class="text-muted">
+                        <p class="text-white-50">
                             <i class="fas fa-qrcode me-1"></i>
-                            Have a QR code? Use our <a href="{{ url_for('user.scanner') if current_user.is_authenticated else url_for('auth.login') }}">QR Scanner</a>
+                            Have a QR code? Use our <a href="{{ url_for('user.scanner') if current_user.is_authenticated else url_for('auth.login') }}" class="text-primary">QR Scanner</a>
                         </p>
                     </div>
                 </div>
             </div>
             
             {% if certificate %}
-            <div class="card shadow mt-4">
+            <div class="card shadow mt-4" style="background: rgba(10, 10, 10, 0.8);">
                 <div class="card-header bg-success text-white">
                     <h4 class="mb-0">
                         <i class="fas fa-certificate me-2"></i>Certificate Details
@@ -56,7 +56,7 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-8">
-                            <table class="table table-borderless">
+                            <table class="table table-borderless text-white">
                                 <tr>
                                     <th width="30%">Certificate Code:</th>
                                     <td><code class="fs-5">{{ certificate.code }}</code></td>
@@ -126,12 +126,15 @@
                         </div>
                         <div class="col-md-4 text-center">
                             <div class="border rounded p-3">
-                                <h6>QR Code</h6>
-                                <img src="data:image/svg+xml;base64,{{ 'placeholder_qr' | b64encode }}" 
-                                     alt="QR Code" 
-                                     class="img-fluid mb-2"
-                                     style="max-width: 150px;">
-                                <p class="small text-muted">Scan to verify</p>
+                               
+                            
+                                    
+                                <p class="small text-muted">DOWNLOAD QR
+                                {% if certificate and certificate.code %}
+                                <a href="{{ url_for('public.download_qr_pdf', code=certificate.code) }}" class="btn btn-outline-primary mt-2">
+                                    <i class="fas fa-file-pdf me-1"></i> Download QR as PDF
+                                </a>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -160,17 +163,17 @@
             {% endif %}
             
             <!-- Help Section -->
-            <div class="card mt-4">
+            <div class="card mt-4" style="background: rgba(10, 10, 10, 0.8);">
                 <div class="card-body">
                     <h5><i class="fas fa-question-circle me-2"></i>Need Help?</h5>
                     <div class="row">
                         <div class="col-md-6">
                             <h6>Where do I find my certificate code?</h6>
-                            <p class="small">The 16-character code is usually printed on your certificate or included in the digital certificate file.</p>
+                            <p class="small text-white-50">The 16-character code is usually printed on your certificate or included in the digital certificate file.</p>
                         </div>
                         <div class="col-md-6">
                             <h6>What if verification fails?</h6>
-                            <p class="small">Double-check the code format. If the issue persists, contact the organization that issued your certificate.</p>
+                            <p class="small text-white-50">Double-check the code format. If the issue persists, contact the organization that issued your certificate.</p>
                         </div>
                     </div>
                     <a href="{{ url_for('public.help') }}" class="btn btn-outline-primary btn-sm">
@@ -181,6 +184,68 @@
         </div>
     </div>
 </div>
+
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.5); }
+    to { transform: scale(1); }
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-30px); }
+    60% { transform: translateY(-15px); }
+}
+
+@keyframes fadeInUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes rotateIn {
+    from { transform: rotate(-200deg); opacity: 0; }
+    to { transform: rotate(0deg); opacity: 1; }
+}
+
+@keyframes flipInX {
+    from { transform: perspective(400px) rotateX(90deg); opacity: 0; }
+    to { transform: perspective(400px) rotateX(0deg); opacity: 1; }
+}
+
+@keyframes rubberBand {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.25, 0.75); }
+    40% { transform: scale(0.75, 1.25); }
+    50% { transform: scale(1.15, 0.85); }
+    65% { transform: scale(0.95, 1.05); }
+    75% { transform: scale(1.05, 0.95); }
+    100% { transform: scale(1); }
+}
+
+@keyframes swing {
+    20% { transform: rotate(15deg); }
+    40% { transform: rotate(-10deg); }
+    60% { transform: rotate(5deg); }
+    80% { transform: rotate(-5deg); }
+    100% { transform: rotate(0deg); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+</style>
 {% endblock %}
 
 {% block extra_scripts %}
